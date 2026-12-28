@@ -31,14 +31,14 @@ Thứ tự ưu tiên, khách không phải bấm chụp:
 4. Đã biết tầng thì chỉ tìm trong bản đồ tầng đó, và chỉ đổi tầng sau khi đi thang.
 5. Không chắc thì hỏi bằng giọng nói, không tự đoán.
 
-**?Chưa rõ:** nhận giọng nói tiếng Việt trên Safari iPhone có đủ ổn định không. Phải thử, hoặc gửi âm thanh về máy chủ.
+**Chưa rõ:** nhận giọng nói tiếng Việt trên Safari iPhone có đủ ổn định không. Phải thử, hoặc gửi âm thanh về máy chủ.
 
 ### 1.3. Việc làm tiếp
 
 | Thứ tự | Việc | Xong khi |
 |---|---|---|
 | 1 | Chọn nơi được phép quay | Có địa điểm và người cho phép |
-| 2 | Quay dữ liệu dựng bản đồ và dữ liệu đo | Có 10–20 điểm chuẩn đã đo bằng thước |
+| 2 | Quay dữ liệu dựng bản đồ và dữ liệu đo | Có 10-20 điểm chuẩn đã đo bằng thước |
 | 3 | Dựng hai bản đồ, chạy đo | Có tỉ lệ đúng, từ chối, nhầm tầng |
 | 4 | Xin mentor toà và khu ở bệnh viện | Biết toà nào, ai duyệt cho quay |
 
@@ -66,13 +66,13 @@ Theo tài liệu [hintFloorHeight](https://docs.multiset.ai/basics/localization/
 - Có tham số giới hạn việc tìm trong một dải độ cao, vì các tầng có thể trông giống nhau.
 - Có tham số giới hạn theo bản đồ, dùng khi đã biết tầng từ bộ chọn tầng, mã QR hoặc đèn hiệu Bluetooth.
 
-**+Ý nghĩa:** một hãng bán định vị bằng ảnh cũng tính đến việc lấy tầng từ nguồn khác. Đề xuất ở mục 1.2 đi cùng hướng này.
+**Ý nghĩa:** một hãng bán định vị bằng ảnh cũng tính đến việc lấy tầng từ nguồn khác. Đề xuất ở mục 1.2 đi cùng hướng này.
 
 ### 2.2. Điều rút ra về dựng 3D
 
 - Các hãng quét bằng điện thoại, camera 360 hoặc LiDAR tại chính toà nhà đó.
 - Xense yêu cầu quay mỗi tuyến 6 lần bằng điện thoại. Nhóm nên bắt đầu với hai chiều, đo, rồi mới quay thêm.
-- Bản đồ miễn phí trên cổng Xense là công khai, nên **!không tải video không gian nội bộ lên**.
+- Bản đồ miễn phí trên cổng Xense là công khai, nên **không tải video không gian nội bộ lên**.
 
 ## 3. Chưa biết
 

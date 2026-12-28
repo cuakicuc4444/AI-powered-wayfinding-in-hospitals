@@ -7,10 +7,10 @@ Tra cứu ngày 25/12/2026. Chưa chạy thử trên dữ liệu thật.
 
 ## 1. Cần quyết và cần nhớ
 
-- **+Đề xuất:** tự dựng bằng `hloc` + `COLMAP`, dùng **ALIKED hoặc DISK với LightGlue**, tìm ảnh bằng MegaLoc.
-- **!Tránh SuperPoint và SuperGlue** nếu sản phẩm có thể dùng thương mại: giấy phép chỉ cho nghiên cứu phi thương mại.
-- **?Giới hạn iPhone:** Safari không có WebXR nên không theo dõi được vị trí giữa hai lần chụp.
-- **?Rủi ro tầng:** MegaLoc có thể lấy ảnh từ tầng khác khi các tầng giống nhau. Xem [floor-detection-research.md](floor-detection-research.md).
+- **Đề xuất:** tự dựng bằng `hloc` + `COLMAP`, dùng **ALIKED hoặc DISK với LightGlue**, tìm ảnh bằng MegaLoc.
+- **Tránh SuperPoint và SuperGlue** nếu sản phẩm có thể dùng thương mại: giấy phép chỉ cho nghiên cứu phi thương mại.
+- **Giới hạn iPhone:** Safari không có WebXR nên không theo dõi được vị trí giữa hai lần chụp.
+- **Rủi ro tầng:** MegaLoc có thể lấy ảnh từ tầng khác khi các tầng giống nhau. Xem [floor-detection-research.md](floor-detection-research.md).
 
 ## 2. Nó hoạt động thế nào
 
@@ -37,8 +37,8 @@ Tra cứu ngày 25/12/2026. Chưa chạy thử trên dữ liệu thật.
 | [hloc](https://github.com/cvg/Hierarchical-Localization) | Khung nối các bước, có sẵn MegaLoc | Apache-2.0 | Được |
 | [LightGlue](https://github.com/cvg/LightGlue) | Ghép điểm | Apache-2.0 | Được |
 | ALIKED / DISK | Tìm điểm đặc trưng | BSD-3 / Apache-2.0 | Được |
-| [SuperPoint](https://github.com/magicleap/SuperPointPretrainedNetwork/blob/master/LICENSE), [SuperGlue](https://github.com/magicleap/SuperGluePretrainedNetwork/blob/master/LICENSE) | Tìm và ghép điểm | Chỉ nghiên cứu phi thương mại | **!Không** |
-| [MASt3R](https://github.com/naver/mast3r) | Mô hình dựng 3D đời mới | CC BY-NC-SA 4.0 | **!Không** |
+| [SuperPoint](https://github.com/magicleap/SuperPointPretrainedNetwork/blob/master/LICENSE), [SuperGlue](https://github.com/magicleap/SuperGluePretrainedNetwork/blob/master/LICENSE) | Tìm và ghép điểm | Chỉ nghiên cứu phi thương mại | **Không** |
+| [MASt3R](https://github.com/naver/mast3r) | Mô hình dựng 3D đời mới | CC BY-NC-SA 4.0 | **Không** |
 | [VGGT](https://github.com/facebookresearch/vggt) | Mô hình dựng 3D đời mới | Chỉ bản `VGGT-1B-Commercial`, phải xin | Có điều kiện |
 
 Giấy phép các thư viện phụ cần kiểm lại trước khi phát hành.
@@ -53,7 +53,7 @@ Giấy phép các thư viện phụ cần kiểm lại trước khi phát hành.
 | [ImLoc](https://arxiv.org/html/2601.04185), trung bình ba khu LaMAR | `hloc` SuperPoint: khoảng 62% trong 10 cm, 77% trong 1 m | Chạy trên RTX 4090 |
 
 - Đây là các khu khó, hàng chục nghìn m², **không phải bệnh viện**. Một hành lang nhỏ thường dễ hơn, nhưng phải đo mới biết.
-- **?Đừng hứa cỡ cm.** Bài đo công khai cho thấy cứ khoảng 4 ảnh thì 1 ảnh sai quá 1 m ở khu khó.
+- **Đừng hứa cỡ cm.** Bài đo công khai cho thấy cứ khoảng 4 ảnh thì 1 ảnh sai quá 1 m ở khu khó.
 - Ghép nhiều khung liên tiếp và tín hiệu radio giúp tăng kết quả (LaMAR). Web làm được phần nhiều khung.
 
 ## 5. Máy tính
@@ -81,7 +81,7 @@ Cách xử lý để thử (hiểu biết nền, chưa kiểm): để thư việ
 | Tự theo dõi chuyển động bằng ảnh trong trình duyệt | Bám được nhưng phức tạp | Cao |
 | App riêng dùng ARKit, ARCore | Bám tốt | Phải bỏ yêu cầu web |
 
-**+Đề xuất:** làm dòng đầu cho MVP.
+**Đề xuất:** làm dòng đầu cho MVP.
 
 ## 7. Quay dữ liệu
 

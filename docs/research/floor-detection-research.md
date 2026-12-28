@@ -21,7 +21,7 @@ Dùng nhiều tín hiệu, tín hiệu chắc hơn được ưu tiên:
 
 | Cách | Trên web | Ghi chú |
 |---|---|---|
-| Cảm biến áp suất | **!Không đọc được** | Chỉ app cài trên máy. Áp suất còn đổi theo thời tiết, cần điểm tham chiếu |
+| Cảm biến áp suất | **Không đọc được** | Chỉ app cài trên máy. Áp suất còn đổi theo thời tiết, cần điểm tham chiếu |
 | [Độ cao GPS](https://developer.mozilla.org/en-US/docs/Web/API/GeolocationCoordinates/altitude) | Có thể trả về rỗng | Trong nhà không đủ chính xác để phân tầng (hiểu biết nền) |
 | WiFi | Trình duyệt không quét được | StarTrack và nhiều nghiên cứu dùng trên app Android |
 | Đèn hiệu Bluetooth | Safari iPhone không đọc được (hiểu biết nền) | Cách của nhiều bệnh viện Trung Quốc qua mini program |
@@ -33,7 +33,7 @@ Ngay cả app cài trên máy có áp suất cũng không đạt 100%. Theo tóm
 
 Ý tưởng: tích phân gia tốc hai lần để ra quãng đường lên xuống, chia cho chiều cao tầng.
 
-- **?Sai số cộng dồn nhanh,** nên phải biết lúc nào thang đứng yên để chỉnh lại.
+- **Sai số cộng dồn nhanh,** nên phải biết lúc nào thang đứng yên để chỉnh lại.
 - Có mã tham khảo: [ElevatorVerticalDist](https://github.com/uriyaca23/ElevatorVerticalDist). Phần đã đọc không nêu sai số trung bình khi chỉ dùng gia tốc kế, không nêu giấy phép.
 - Khách đi thang bộ thì cách này không dùng được, và app phải đang mở.
 

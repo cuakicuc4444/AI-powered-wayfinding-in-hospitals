@@ -8,6 +8,8 @@ Bệnh viện có nhiều tầng, hành lang và phòng chức năng. Khách, b�
 ## 2. Giải pháp
 MediNav AI là mobile-first web, không yêu cầu cài ứng dụng. Người dùng quét QR mở web, tìm điểm đến, cấp quyền vị trí/camera (tùy chọn) và quét môi trường xung quanh. Hệ thống kết hợp GPS làm thông tin khu vực ưu tiên, AI nhận diện hình ảnh, xác minh đặc trưng hình học và bản đồ không gian để tìm vị trí. Sau đó A* tính đường trên graph được bệnh viện duyệt; web hiển thị bản đồ và chỉ dẫn theo chặng. Khi AI không chắc, người dùng quét lại, quét QR vị trí hoặc chọn mốc thủ công.
 
+Định hướng dài hạn là nền tảng chỉ đường trong nhà: giai đoạn 1 cho bệnh viện, sau đó trung tâm thương mại, sân bay, trường học.
+
 ## 3. Đối tượng và phạm vi
 
 | Hạng mục | Định hướng |
@@ -53,7 +55,7 @@ Các model là ứng viên ưu tiên, không phải kết luận tốt nhất sa
 Phân vai đề xuất: AI/Data (khảo sát, model, mapping), Backend/DevOps (DB, routing, API, bảo mật), Frontend (web, camera, map/3D). Nếu chỉ 2 người, gộp Backend + Frontend và giảm tính năng P1.
 
 ## 8. Cần mentor và bệnh viện xác nhận
-D01 phạm vi pilot và 100–150 POI; D02 quyền dữ liệu, đường được phép, người duyệt; D03 KPI; D04 GPU/cấu hình/giấy phép AI; D05 máy chủ/mạng; D06 mức 3D, 6-DoF và đa tầng cần demo; D07 quyền quản trị và publish.
+D01 phạm vi pilot và 100–150 POI; D02 quyền dữ liệu, đường được phép, người duyệt; D03 KPI; D04 GPU/cấu hình/giấy phép AI; D05 máy chủ/mạng; D06 mức 3D, 6-DoF và đa tầng cần demo; D07 quyền quản trị và publish; D08 phương án xác định tầng: NFC kèm QR (đề xuất), Bluetooth beacon hoặc Wi-Fi.
 
 Không dùng cho chẩn đoán, điều phối cấp cứu hoặc thoát hiểm; không pilot rộng khi chưa xác minh tuyến và quyền dữ liệu.
 

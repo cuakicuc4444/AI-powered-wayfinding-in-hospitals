@@ -5,14 +5,14 @@
 
 ## 1. Kết luận cho MediNav
 
-> Nhiều bệnh viện đã làm, nhưng số liệu hiệu quả công bố rất yếu, nên nhóm phải tự đo.
+> Nhiều bệnh viện đã làm, nhưng số liệu hiệu quả công bố không khả quan, nên nhóm phải cần có phương pháp đo để có thể đạt được hiệu quả.
 
 - Hai cách làm chính: **đèn hiệu Bluetooth trên bản đồ** (phổ biến từ trước) và **định vị bằng camera kèm mũi tên AR** (các bài 2025–2026).
 - Người bệnh thường vào bằng mini program trong WeChat hoặc Alipay, hay nút dẫn đường gắn sẵn trong phiếu đăng ký khám.
-- **+Đề xuất:** giữ hướng camera. Tuần đầu làm thử định vị ra vị trí và hướng (`hloc` hoặc `xrlocalization`) trên một hành lang.
-- **+Đề xuất:** dán mã QR mở app ở cửa vào, chữ to, chọn đích ít chạm, có lối "hỏi nhân viên".
-- **?Lưu ý:** đèn hiệu Bluetooth khó dùng cho web app trên iPhone (hiểu biết nền: Safari không hỗ trợ Web Bluetooth).
-- **?Sửa so với bản đầu:** mũi tên không bắt buộc cần định vị bằng ảnh. Hệ thống Bluetooth lấy hướng từ la bàn và con quay của máy. Định vị bằng ảnh cho hướng gắn đúng với khung hình hơn, còn la bàn trong web có đủ dùng không thì phải thử.
+- **Đề xuất:** giữ hướng camera. Tuần đầu làm thử định vị ra vị trí và hướng (`hloc` hoặc `xrlocalization`) trên một hành lang.
+- **Đề xuất:** dán mã QR mở app ở cửa vào, chữ to, chọn đích ít chạm, có lối "hỏi nhân viên".
+- **Lưu ý:** đèn hiệu Bluetooth khó dùng cho web app trên iPhone (hiểu biết nền: Safari không hỗ trợ Web Bluetooth).
+- **Sửa so với bản đầu:** mũi tên không bắt buộc cần định vị bằng ảnh. Hệ thống Bluetooth lấy hướng từ la bàn và con quay của máy. Định vị bằng ảnh cho hướng gắn đúng với khung hình hơn, còn la bàn trong web có đủ dùng không thì phải thử.
 
 ## 2. Một gói thầu đang mua dẫn đường AR
 
@@ -33,7 +33,7 @@
 
 Nguồn: [thông báo](http://www.shchildren.com.cn/contents/641/12044.html), [hồ sơ mời thầu (.doc)](https://www.shchildren.com.cn/uploadfiles/oaftp/2026090117300971796257924.doc).
 
-**Gói cũ hơn:** Bệnh viện Trung Sơn số 7 (Thâm Quyến, 2019) khảo sát hệ thống Bluetooth cho 24.305 m², sai số trung bình 1–3 m, không yêu cầu AR. [Thông báo](https://www.sysush.com/content/48967e82-ff23-4c14-9901-ecd10d973aa8)
+**Gói cũ hơn:** Bệnh viện Trung Sơn số 7 (Thâm Quyến, 2019) khảo sát hệ thống Bluetooth cho 24.305 m², sai số trung bình 1-3 m, không yêu cầu AR. [Thông báo](https://www.sysush.com/content/48967e82-ff23-4c14-9901-ecd10d973aa8)
 
 **Giá:** kết quả tìm kiếm nêu hai gói dẫn đường năm 2023 khoảng 210.000 và 400.000 tệ. Tôi không mở được trang gốc ([Dư Hàng](https://www.yuhang.gov.cn/art/2023/6/1/art_1229374049_59045386.html), [Chu Khẩu](http://zkszyy.com/index/article/id/3172.htm)).
 
@@ -62,9 +62,9 @@ Nguồn: [thông báo](http://www.shchildren.com.cn/contents/641/12044.html), [h
 
 Mỗi ô 500 người bệnh từ 40 tuổi trở xuống.
 
-- **!Hai nhóm đo khác nhau:** nhóm cũ tính từ lúc đăng ký khám đến lúc báo có mặt ở phòng khám. Nhóm mới chỉ tính thời gian bật chức năng dẫn đường.
+- **Hai nhóm đo khác nhau:** nhóm cũ tính từ lúc đăng ký khám đến lúc báo có mặt ở phòng khám. Nhóm mới chỉ tính thời gian bật chức năng dẫn đường.
 - Hai nhóm cách nhau một năm (06/2019 và 06/2020), và nhóm mới chỉ gồm người chịu dùng app.
-- **?Kết luận:** đừng trích con số này làm bằng chứng. Khi MediNav đo, hai nhóm phải cùng điểm đầu, điểm cuối.
+- **Kết luận:** đừng trích con số này làm bằng chứng. Khi MediNav đo, hai nhóm phải cùng điểm đầu, điểm cuối.
 
 ### 4.2. Nguồn khác
 
@@ -85,7 +85,7 @@ Mỗi ô 500 người bệnh từ 40 tuổi trở xuống.
 4. Giữa hai lần định vị, điện thoại tự bám chuyển động.
 
 - Hãng nói chính xác cỡ cm, dưới 1 giây, một camera quét hơn 100.000 m² trong 2 giờ. Không có điều kiện đo.
-- **?Hạn chế:** tường trắng lớn hoặc che camera lâu làm mất bám, đi lâu thì trôi.
+- **Hạn chế:** tường trắng lớn hoặc che camera lâu làm mất bám, đi lâu thì trôi.
 - Trang đã đọc không công bố giá, và chỉ mô tả mini program, chưa thấy định vị trên web thường.
 
 Nguồn: [trang bệnh viện](https://www.easyar.cn/cases/10078/), [tài liệu Mega](https://www.easyar.com/doc/zh-cn/develop/mega/intro.html), [phần WeChat](https://www.easyar.com/doc/zh-cn/develop/wechat/mega/tracker.html).
@@ -95,14 +95,14 @@ Nguồn: [trang bệnh viện](https://www.easyar.cn/cases/10078/), [tài liệu
 > Gắn thiết bị phát sóng trong toà nhà, ghép với cảm biến điện thoại để biết vị trí và hướng.
 
 - Bài báo Giang Tô ghép iBeacon, dấu vân tay sóng và đếm bước (la bàn, con quay cho hướng), có chế độ đường cho xe lăn.
-- Hãng tự nhận sai số 1–3 m: [云里物里](https://www.minewtech.com/case/hospital-navigation-and-positioning), [国卫医信](https://med-infosys.com/h-col-133.html) (hơn 50 bệnh viện).
+- Hãng tự nhận sai số 1-3 m: [云里物里](https://www.minewtech.com/case/hospital-navigation-and-positioning), [国卫医信](https://med-infosys.com/h-col-133.html) (hơn 50 bệnh viện).
 - Phải mua, gắn và thay pin thiết bị.
 
 ## 6. Mã nguồn mở
 
 | Repo | Là gì | Giấy phép | Dùng cho MediNav |
 |---|---|---|---|
-| [StarTrack](https://github.com/haoyuan-CV/StarTrack-ARIndoorNav) | Đề tài sinh viên: ảnh ra vị trí, đồ thị đường, mũi tên AR trên Android | Không thấy ở gốc repo | Học luồng xử lý, **!không chép mã** |
+| [StarTrack](https://github.com/haoyuan-CV/StarTrack-ARIndoorNav) | Đề tài sinh viên: ảnh ra vị trí, đồ thị đường, mũi tên AR trên Android | Không thấy ở gốc repo | Học luồng xử lý, không chép mã |
 | [xrlocalization](https://github.com/openxrlab/xrlocalization) | Bộ công cụ và máy chủ định vị bằng ảnh, cập nhật cuối 04/2025 | Apache-2.0 (thư viện phụ có giấy phép riêng) | Ứng viên chạy thử bên cạnh `hloc` |
 | [indoor-map-examples](https://github.com/BRTMap/indoor-map-examples) | Mẫu bản đồ và dẫn đường của một hãng, cần token của hãng | Không thấy | Xem giao diện tìm kiếm, chọn tuyến |
 

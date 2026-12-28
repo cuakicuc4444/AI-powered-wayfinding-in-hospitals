@@ -17,6 +17,8 @@ Nguồn: mindmap người dùng 25/12/2026 (tài liệu 01); Project Brief v1.1 
 | B04 | Admin, surveyor, reviewer bệnh viện | Quản lý POI, graph, ảnh, bản đồ, dữ liệu AI, phiên bản. |
 | B05 | Mentor, nhóm | Giải pháp có benchmark, chi phí hợp lý, demo đúng phạm vi. |
 
+Cập nhật 28/12/2026 theo mindmap mới: định hướng nền tảng nhiều địa điểm, bệnh viện làm trước (FR-32, NFR-13, BR-13, US-13) và thẻ NFC kèm QR (FR-33, US-12). Phương án xác định tầng chờ mentor chọn (D08): A. NFC kèm QR (đề xuất); B. Bluetooth beacon (web iPhone không đọc được); C. Wi-Fi (trình duyệt không đọc được tín hiệu, cần hệ thống mạng của địa điểm).
+
 ## 2. Functional requirements (FR)
 
 P0 = đề xuất bắt buộc pilot; P1 = thử nghiệm nếu đủ điều kiện; không phải trạng thái đã duyệt. AC là tiêu chí nghiệm thu; TC-xx kiểm AC của FR-xx. Tất cả test chưa chạy cho sản phẩm.
@@ -54,6 +56,8 @@ P0 = đề xuất bắt buộc pilot; P1 = thử nghiệm nếu đủ điều ki
 | FR-29 | P0* | Hiển thị mô hình 3D vùng mẫu; BIM tùy dữ liệu. | GLB và graph cùng hệ tọa độ; nếu tải lỗi vẫn dùng 2D. |
 | FR-30 | P1 | Ước lượng 6-DoF bằng 2D–3D + PnP-RANSAC. | Trả pose chỉ khi kiểm định đạt; lưu tọa độ camera mét, quy ước góc, floor và chất lượng; nếu fail chỉ trả mốc hoặc unknown. |
 | FR-31 | P1 | Tính tuyến đa tầng qua connector đã duyệt. | Tầng đổi qua thang/cầu thang hợp lệ; không có connector thì no route. |
+| FR-32 | P2 | Quản lý nhiều địa điểm (venue) trên cùng nền tảng. | Mỗi địa điểm có bản đồ, POI, dữ liệu AI và quyền riêng; không truy cập chéo dữ liệu. |
+| FR-33 | P0 đề xuất | Chạm thẻ NFC (kèm QR) để mở web với mã vị trí. Mở rộng FR-07; chờ mentor chọn phương án (D08). | Mã hợp lệ cho đúng mốc và tầng; máy không có NFC dùng QR; mã sai bị từ chối. |
 
 *P0* = hướng dựng 3D đã xác nhận, mức chi tiết và yêu cầu demo trong 4 tuần chờ mentor duyệt. Nếu chỉ có point cloud hoặc căn chỉnh chưa đạt, báo đúng giới hạn, dùng 2D cho chỉ dẫn; không tính 6-DoF tuyệt đối.
 
@@ -77,6 +81,7 @@ Toàn bộ KPI là ngưỡng đề xuất, cần duyệt và đo.
 | NFR-10 | Chi phí | Không bắt buộc API inference trả phí; dùng GPU sẵn có khi phù hợp, ghi chi phí/cấu hình; CPU fallback benchmark riêng. |
 | NFR-11 | Bảo trì | Version dữ liệu, model, index và API; test regression trước publish; không ghi dữ liệu nhạy cảm. |
 | NFR-12 | Pose/3D (P1) | Đo sai số vị trí (m), góc (°), tỷ lệ pose hợp lệ trên mốc ground truth độc lập; đề xuất thử mục tiêu median ≤1,5 m và yaw ≤15°, chưa xác minh, mentor chốt. |
+| NFR-13 | Mở rộng | Thêm địa điểm mới bằng dữ liệu và cấu hình, không sửa mã lõi; kiểm bằng hai bộ dữ liệu giả lập. |
 
 Chỉ số AI: known accepted accuracy = số known nhận đúng / known được nhận; coverage = known được nhận / tổng known; known accuracy toàn tập = known nhận đúng / tổng known; FAR = unknown được nhận / tổng unknown; wrong-floor accepted rate = known được nhận sai tầng / tổng known được nhận. Nếu mẫu số 0: N/A. Similarity không phải xác suất.
 
@@ -125,6 +130,8 @@ Các story độc lập về giá trị, nhỏ để chia task, AC tham chiếu 
 | US-09 | Là nhóm AI, tôi muốn so sánh phương pháp trên bộ test độc lập. | FR-24 | Dataset |
 | US-10 | Là khách, tôi muốn xem 3D vùng mẫu để hình dung đường đi. | FR-29 | 3D assets |
 | US-11 | Là khách, tôi muốn có pose chính xác hơn khi đủ dữ liệu. | FR-30(P1) | Spatial map + intrinsics |
+| US-12 | Là bệnh nhân, tôi muốn chạm thẻ NFC hoặc quét QR để hệ thống biết ngay tầng tôi đang đứng. | FR-07,33 | Thẻ được phép dán |
+| US-13 | Là quản trị viên, tôi muốn thêm một địa điểm mới để dùng nền tảng cho nơi khác. | FR-32(P2) | Venue |
 
 ## 6. Business rules
 
@@ -142,6 +149,7 @@ Các story độc lập về giá trị, nhỏ để chia task, AC tham chiếu 
 | BR-10 | Guest không cần đăng nhập; chỉ thông tin hỗ trợ đã xác minh. |
 | BR-11 | Không tự suy ra tầng bằng GPS hoặc so sánh global vector; không dùng độ tương đồng như xác suất. |
 | BR-12 | 3D metric phải căn chỉnh và kiểm tra mốc đo; version lỗi không publish. |
+| BR-13 | Dữ liệu, quyền và phiên bản của mỗi địa điểm tách riêng. |
 
 ## 7. Requirement Traceability Matrix (RTM)
 
@@ -160,6 +168,8 @@ TC-xx ứng với từng FR-xx; TN-xx ứng với NFR-xx; tham chiếu AC ở m�
 | 24 | B05; BR-09 | UC-06/US-09 | Benchmark |
 | 29 | B01/B05; BR-04/12 | UC-03/US-10 | Map/3D |
 | 30 | B01/B05; BR-03/11/12 | UC-02/US-11 | Pose Estimation |
+| 32 | B04/B05; BR-13 | UC-05/US-13 | Admin/Catalog |
+| 33 | B01/B02; BR-03/04 | UC-02/US-12 | Localization/Map |
 
 | NFR / TN | FR liên quan | BR |
 |---|---|---|
@@ -172,9 +182,10 @@ TC-xx ứng với từng FR-xx; TN-xx ứng với NFR-xx; tham chiếu AC ở m�
 | 09 | 21,22 | 04,06 |
 | 10–11 | 19,21–24,28 | 04,05,06 |
 | 12 | 28–30 | 03,12 |
+| 13 | 32 | 13 |
 
 ## 8. Validation và quyết định cần duyệt
-Gate R0: D01–D07 (tài liệu 02) xác nhận. Sau khi baseline được duyệt: G1 khảo sát mẫu, HTTPS, benchmark; G2 map/graph/QR; G3 tích hợp; G4 test độc lập, kiểm privacy, xác minh tuyến thực địa. Test mơ hồ T1/T3, camera/GPS denied, ảnh ngoài vùng, mờ, che, graph đứt, cạnh cấm, quyền admin, version drift và rollback. Không mở pilot công khai nếu còn lỗi an toàn.
+Gate R0: D01–D08 (tài liệu 02) xác nhận. Sau khi baseline được duyệt: G1 khảo sát mẫu, HTTPS, benchmark; G2 map/graph/QR; G3 tích hợp; G4 test độc lập, kiểm privacy, xác minh tuyến thực địa. Test mơ hồ T1/T3, camera/GPS denied, ảnh ngoài vùng, mờ, che, graph đứt, cạnh cấm, quyền admin, version drift và rollback. Không mở pilot công khai nếu còn lỗi an toàn.
 
 Change control: CR-ID, lý do, FR/NFR/DB/API/test ảnh hưởng, chi phí/rủi ro, reviewer, quyết định. Giữ lịch sử bản cũ. Mentor và bệnh viện duyệt, nhóm xác nhận trách nhiệm.
 

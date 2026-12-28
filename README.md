@@ -28,8 +28,20 @@ Dự án hướng đến việc giúp bệnh nhân, người nhà, khách, nhân
 | Indoor Routing | Tìm đường bằng A* trên graph đã được bệnh viện xác nhận. |
 | Camera Navigation | Chỉ dẫn trên camera khi có đủ thông tin về hướng. |
 | Admin Portal | Quản lý điểm đến, dữ liệu khảo sát, bản đồ và phiên bản. |
+| Multi-venue Platform | Quản lý nhiều địa điểm, dữ liệu tách riêng. Giai đoạn 1 là bệnh viện. |
+| Tap/Scan Positioning | Chạm thẻ NFC hoặc quét QR để mở web kèm mã vị trí và tầng. |
 
 Các chức năng trên là phạm vi thiết kế, không phải danh sách tính năng đã hoàn thành.
+
+### Phương án xác định tầng (chờ mentor chọn)
+
+| Phương án | Chạy trên web | Ghi chú |
+|---|---|---|
+| A. Thẻ NFC kèm QR (đề xuất) | Có, điện thoại tự mở link | Rẻ, phải được phép dán thẻ. |
+| B. Bluetooth beacon | Không trên iPhone | Tốn thiết bị, phải thay pin, cần app. |
+| C. Wi-Fi | Trình duyệt không đọc được tín hiệu | Cần kết nối hệ thống mạng của địa điểm. |
+
+Dự phòng cho mọi phương án: nhận diện ảnh, đọc biển số (OCR) và người dùng chọn tầng.
 
 ## 3. System overview
 
@@ -84,6 +96,8 @@ Các công nghệ là lựa chọn thiết kế ưu tiên, cần xác nhận tí
 - Phạm vi mục tiêu: một tòa nhà hoặc một bệnh viện, khoảng 100–150 điểm đến.
 - Pilot đề xuất: một tầng/khu với 10–20 điểm đến và mô hình 3D vùng mẫu.
 - Định vị 6-DoF, đa tầng và AR liên tục được triển khai theo kết quả kiểm chứng và phạm vi mentor duyệt.
+- Lộ trình mở rộng: bệnh viện trước, sau đó trung tâm thương mại, sân bay, trường học.
+- Rủi ro chính: các tầng trông giống nhau; quyền quay tại bệnh viện; hành lang tối, chói hoặc có kính.
 
 ## 6. Documentation
 
