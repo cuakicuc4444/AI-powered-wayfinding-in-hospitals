@@ -1,0 +1,135 @@
+.floor-map {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--ground);
+}
+
+.floor-map svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.map-building {
+  fill: var(--paper);
+  stroke: var(--wall);
+  stroke-width: 3;
+}
+
+.map-room {
+  fill: var(--room);
+  stroke: var(--wall);
+  stroke-width: 1.5;
+}
+
+.map-room-staff {
+  fill: url(#staff);
+}
+
+.map-staff {
+  fill: var(--room);
+}
+
+.map-hatch {
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.map-room-void {
+  fill: var(--ground);
+  stroke-dasharray: 5 4;
+}
+
+.map-room-lift,
+.map-room-stairs,
+.map-room-desk {
+  fill: var(--paper);
+}
+
+.map-room.is-target {
+  fill: var(--sign-tint);
+  stroke: var(--sign);
+  stroke-width: 3;
+}
+
+.map-door {
+  stroke: var(--paper);
+  stroke-width: 5;
+}
+
+.map-exit {
+  stroke: var(--paper);
+  stroke-width: 7;
+}
+
+.map-label {
+  fill: var(--ink);
+  font-family: var(--font);
+  font-weight: 500;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.map-code {
+  font-weight: 700;
+}
+
+.map-label-staff,
+.map-label-void {
+  fill: var(--ink-soft);
+}
+
+.map-label.is-target {
+  fill: var(--sign);
+  font-weight: 800;
+}
+
+.map-route,
+.map-current,
+.map-current-edge {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.map-route {
+  stroke: var(--sign);
+  stroke-width: 4;
+  stroke-dasharray: 1 9;
+}
+
+.map-current-edge {
+  stroke: var(--paper);
+  stroke-width: 13;
+}
+
+.map-current {
+  stroke: var(--sign);
+  stroke-width: 8;
+}
+
+.map-arrow {
+  fill: var(--sign);
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+
+.map-from circle {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 5;
+}
+
+.map-closed circle {
+  fill: var(--stop);
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+
+.map-closed line {
+  stroke: var(--paper);
+  stroke-width: 4;
+}

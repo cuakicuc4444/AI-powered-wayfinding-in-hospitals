@@ -1,0 +1,37 @@
+/* Nguồn duy nhất của màu, cỡ chữ, khoảng cách. Giải thích ở DESIGN.md. */
+:root {
+  --sign: #12479b;
+  --sign-pressed: #0c3474;
+  --sign-tint: #dce7f7;
+  --on-sign: #ffffff;
+
+  --ink: #14202b;
+  --ink-soft: #465563;
+  --paper: #ffffff;
+  --ground: #edf0f2;
+  --line: #b9c3cb;
+  --control-line: #6f7d89;
+
+  --wall: #7a8893;
+  --room: #e3e8eb;
+  --staff: #cfd6db;
+
+  --stop: #b3261e;
+  --stop-tint: #fbe9e7;
+
+  --font: 'Overpass Variable', 'Segoe UI', sans-serif;
+  --text-s: 1rem;
+  --text-m: 1.125rem;
+  --text-l: 1.375rem;
+  --text-sign: clamp(1.625rem, 1.1rem + 2.4vw, 2.125rem);
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+
+  --radius: 6px;
+  --touch: 48px;
+}
