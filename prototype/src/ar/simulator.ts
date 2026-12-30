@@ -11,7 +11,7 @@ const OFF_ROUTE_METRES = 2.5
 const RELOCATE_RADIANS = 1.2
 
 export type Phase = 'scan' | 'confirmed' | 'walk' | 'transfer' | 'refloor' | 'arrived' | 'no-path'
-export type Notice = 'off-route' | 'closed' | null
+export type Notice = 'off-route' | 'closed' | 'reopened' | null
 
 export interface Pose {
   position: Point
@@ -199,8 +199,8 @@ export class Simulator {
       return
     }
     this.follow(result.route)
+    this.say(this.phase === 'no-path' ? 'reopened' : 'closed')
     if (this.phase === 'transfer' || this.phase === 'no-path') this.phase = 'walk'
-    this.say('closed')
   }
 
   private blockedAhead() {

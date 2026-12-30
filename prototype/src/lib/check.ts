@@ -81,7 +81,8 @@ export function checkMap(map: MapData): Issue[] {
       .sort((a, b) => Math.hypot(a.door![0] - n.x, a.door![1] - n.y) - Math.hypot(b.door![0] - n.x, b.door![1] - n.y))[0]
     issues.push({ level: 'warning', text: `Ngã rẽ gần ${near?.name ?? 'lối đi mới'} chưa có mốc. Khách chỉ nghe "Rẽ trái", không biết rẽ ở đâu.`, floor: n.floor, pick: `nga:${n.id}` })
   }
-  return issues
+  // Một lối đi gồm nhiều đoạn, nên cùng một lỗi có thể gặp lại.
+  return issues.filter((x, i) => issues.findIndex((y) => y.text === x.text && y.floor === x.floor && (y.level === 'error' || y.pick === x.pick)) === i)
 }
 
 /** Đóng thêm các đoạn này thì khách vào từ cửa chính bị ảnh hưởng thế nào. */
@@ -91,7 +92,7 @@ export function closureImpact(map: MapData, before: ReadonlySet<string>, after: 
   const longer: { room: Room; by: number }[] = []
   if (!start) return { lost, longer }
   for (const room of map.rooms) {
-    if (!room.door || room.id === start.id || !(needsDoor(room) || room.kind === 'lift')) continue
+    if (!room.door || room.id === start.id || !needsDoor(room)) continue
     const old = findRoute(map, start.id, room.id, before)
     if (!old.ok) continue
     const now = findRoute(map, start.id, room.id, after)
@@ -163,6 +164,11 @@ export function compareMaps(live: MapData, draft: MapData): Change[] {
   const marks = new Map(live.nodes.map((n) => [n.id, n.landmark]))
   for (const n of draft.nodes) if ((marks.get(n.id) ?? '') !== (n.landmark ?? '')) changes.push({ text: n.landmark ? `Mốc ở ngã rẽ: ${n.landmark}` : `Bỏ mốc ${marks.get(n.id)}`, floor: n.floor })
   return changes
+}
+
+/** Các lối đang đóng, tính theo một bản đồ khác. Khách đi dở trên bản cũ vẫn phải tránh lối vừa đóng trên bản mới. */
+export function closedOn(from: MapData, to: MapData, closed: ReadonlySet<string>): ReadonlySet<string> {
+  return from === to ? closed : new Set([...closed].flatMap((id) => carryClosure(from, to, id)))
 }
 
 /**

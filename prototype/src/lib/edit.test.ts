@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { hospital } from '../data/hospital'
-import { carryClosure, checkMap, closureImpact, compareMaps, edgeName } from './check'
+import { carryClosure, checkMap, closedOn, closureImpact, compareMaps, edgeName } from './check'
 import { addPath, addRoom, removePath, removeRoom, reshapeRoom, setDoor, setLandmark, straighten, updateRoom } from './edit'
 import { findRoute } from './route'
 import { closePaths, getStore, openPath, publishDraft, resetAll, restoreVersion, saveDraft } from './store'
@@ -46,6 +46,8 @@ describe('sửa bản đồ', () => {
     expect(room(map, id).door?.[1]).toBe(10.5)
     expect(findRoute(map, 'cua-chinh', id).ok).toBe(true)
     expect(errors(map)).toContain('Có phòng chưa đặt tên.')
+    expect(room(updateRoom(map, id, { name: 'Phòng tiêm' }), id).ref).toBe('phòng tiêm')
+    expect(room(updateRoom(map, id, { name: 'Tiêm chủng' }), id).ref).toBe('phòng Tiêm chủng')
   })
 
   it('đổi tên phòng thì mốc ở ngã rẽ đổi theo', () => {
@@ -96,6 +98,8 @@ describe('lối đóng', () => {
     const split = addPath(hospital, 1, [22, 28], [22, 29])
     expect(carryClosure(hospital, split, id).sort()).toEqual(['1:17,28~1:22,28', '1:22,28~1:32,28'])
     expect(carryClosure(split, hospital, '1:22,28~1:32,28')).toEqual([id])
+    // Khách còn đi trên bản cũ vẫn tránh được lối vừa đóng trên bản mới.
+    expect([...closedOn(split, hospital, new Set(['1:22,28~1:32,28']))]).toEqual([id])
   })
 })
 

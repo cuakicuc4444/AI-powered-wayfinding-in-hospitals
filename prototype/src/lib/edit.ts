@@ -128,7 +128,7 @@ function connect(map: MapData, id: string) {
   map.edges.push({ id: `vao:${id}`, a: foot.id, b: door.id, kind: 'walk', length: Math.hypot(door.x - foot.x, door.y - foot.y), corridor: `Lối vào ${room.ref}` })
 }
 
-const autoRef = (name: string, kind: Room['kind']) => (!name ? 'phòng mới' : kind === 'dest' ? `phòng ${name}` : name[0].toLowerCase() + name.slice(1))
+const autoRef = (name: string, kind: Room['kind']) => (!name ? 'phòng mới' : kind === 'dest' && !/^phòng /i.test(name) ? `phòng ${name}` : name[0].toLowerCase() + name.slice(1))
 
 export function addRoom(map: MapData, floor: number, rect: Room['rect']): { map: MapData; id: string } {
   const next = copy(map)

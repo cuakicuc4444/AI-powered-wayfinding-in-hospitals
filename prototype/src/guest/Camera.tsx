@@ -1,14 +1,15 @@
 import { ArrowLeft, ArrowRight, Camera as CameraIcon, Maximize2, Minimize2, MoonStar, Route as RouteIcon, ScanLine, X } from 'lucide-react'
-import { useEffect, useReducer, useRef, useState } from 'react'
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import type { CorridorScene } from '../ar/scene'
 import { Simulator } from '../ar/simulator'
 import { FloorMap } from '../components/FloorMap'
 import { GuideIcon } from '../components/GuideIcon'
+import { closedOn } from '../lib/check'
 import { findRoom, nearest, whereIs } from '../lib/place'
 import { roundMetres } from '../lib/route'
 import { getStore, useStore } from '../lib/store'
-import type { Point } from '../lib/types'
+import type { MapData, Point } from '../lib/types'
 import { SimPanel } from './SimPanel'
 import './Camera.css'
 
@@ -17,7 +18,8 @@ const FAST = 3.5
 export function CameraPage() {
   const [params, setParams] = useSearchParams()
   const [allowed, setAllowed] = useState(false)
-  const { map } = useStore()
+  // Giữ bản đồ lúc bắt đầu, dù trang quản trị vừa phát hành hay đổi về bản khác.
+  const [map] = useState(() => getStore().map)
   const to = findRoom(map, params.get('den'))
   const asked = findRoom(map, params.get('tai'))?.id
   // Không quét mã QR thì mô phỏng cho đứng ở cửa chính.
@@ -58,14 +60,13 @@ export function CameraPage() {
     )
   }
 
-  return <Live key={`${from}-${to.id}`} from={from} to={to.id} onFrom={(id) => setParams({ tai: id, den: to.id }, { replace: true })} />
+  return <Live key={`${from}-${to.id}`} map={map} from={from} to={to.id} onFrom={(id) => setParams({ tai: id, den: to.id }, { replace: true })} />
 }
 
-function Live({ from, to, onFrom }: { from: string; to: string; onFrom: (id: string) => void }) {
+function Live({ map, from, to, onFrom }: { map: MapData; from: string; to: string; onFrom: (id: string) => void }) {
   const navigate = useNavigate()
-  const { closed } = useStore()
-  // Đang đi dở thì giữ bản đồ lúc bắt đầu, dù trang quản trị vừa phát hành bản khác.
-  const [map] = useState(() => getStore().map)
+  const store = useStore()
+  const closed = useMemo(() => closedOn(store.map, map, store.closed), [store.map, store.closed, map])
   const [sim] = useState(() => new Simulator(map, from, to, closed))
   const [, refresh] = useReducer((n: number) => n + 1, 0)
   const [ready, setReady] = useState(false)
@@ -252,7 +253,13 @@ function Live({ from, to, onFrom }: { from: string; to: string; onFrom: (id: str
               <section className="card">
                 <RouteIcon size={28} aria-hidden />
                 <p>
-                  <strong>{sim.notice === 'closed' ? 'Lối phía trước vừa đóng.' : 'Bạn đã đi lệch.'}</strong> Mũi tên đã đổi sang đường mới.
+                  {sim.notice === 'reopened' ? (
+                    <strong>Đã có đường đi trở lại.</strong>
+                  ) : (
+                    <>
+                      <strong>{sim.notice === 'closed' ? 'Lối phía trước vừa đóng.' : 'Bạn đã đi lệch.'}</strong> Mũi tên đã đổi sang đường mới.
+                    </>
+                  )}
                 </p>
               </section>
             )}
@@ -340,7 +347,7 @@ function Live({ from, to, onFrom }: { from: string; to: string; onFrom: (id: str
         {phase === 'no-path' && (
           <section className="sheet">
             <h1>Chưa có đường đến {target.name}</h1>
-            <p>Lối vào đang đóng. Nhân viên ở quầy hướng dẫn sẽ chỉ bạn cách khác.</p>
+            <p>Có lối đang đóng nên chưa đi tới được. Nhân viên ở quầy hướng dẫn sẽ chỉ bạn cách khác.</p>
             {target.id !== 'huong-dan' && (
               <button type="button" className="btn btn-main" onClick={() => sim.goTo('huong-dan')}>
                 Đến quầy hướng dẫn
