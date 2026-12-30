@@ -49,23 +49,36 @@ Quyền riêng tư (SEC-05): hình camera chỉ dùng để xác định vị tr
 
 ```mermaid
 flowchart LR
-  A1[A1 Đăng nhập] --> A2[A2 Nhập mặt bằng]
-  A2 --> A3[A3 Sửa bản đồ, điểm đến]
-  A3 --> A5[A5 Kiểm tra, phát hành]
-  A1 --> A4[A4 Đóng lối tạm]
-  A4 -->|hiệu lực ngay| K([Tuyến của khách])
+  A1[A1 Đăng nhập] --> A4[A4 Lối đóng]
+  A1 --> A3[A3 Sửa bản đồ]
+  A2[A2 Nhập mặt bằng] -->|ảnh nền để vẽ theo| A3
+  A3 -->|bản nháp| A5[A5 Kiểm tra, phát hành]
+  A5 -->|còn lỗi| A3
+  A4 -->|hiệu lực ngay| K([Khách])
   A5 -->|sau khi phát hành| K
 ```
 
-| Mã | Màn hình | Yêu cầu |
-|---|---|---|
-| A1 | Đăng nhập (mô phỏng) | VEN |
-| A2 | Nhập mặt bằng, đặt tỷ lệ, căn tầng (mô phỏng) | MAP-03, MAP-07 |
-| A3 | Sửa bản đồ và điểm đến | MAP-05, MAP-08, VEN-02 |
-| A4 | Đóng lối tạm | VEN-04, ROU-02 |
-| A5 | Kiểm tra kết nối, phát hành, quay lại bản trước | MAP-09, MAP-10, MAP-12 |
+| Mã | Màn hình | Người quản trị cần làm được | Yêu cầu |
+|---|---|---|---|
+| A1 | Đăng nhập (mô phỏng) | Vào bằng tài khoản bệnh viện, không tạo mật khẩu riêng | VEN |
+| A2 | Nhập mặt bằng | Đặt ảnh đúng tỷ lệ bằng một khoảng cách đã đo; các tầng khớp nhau qua cửa thang máy | MAP-03, MAP-07 |
+| A3 | Sửa bản đồ | Vẽ và sửa phòng, cửa, lối đi; đặt mốc cho ngã rẽ; hoàn tác | MAP-05, MAP-08, VEN-02 |
+| A4 | Lối đóng | Đóng một lối trong vài giây, biết trước nơi nào mất đường | VEN-04, ROU-02 |
+| A5 | Phát hành | Đọc thay đổi, sửa hết lỗi, phát hành, quay lại bản cũ, xem nhật ký | MAP-09, MAP-10, MAP-12 |
+
+Trang mở đầu là Lối đóng, vì đó là việc gấp và hay làm nhất.
+
+### Quy tắc
+
+- Lối đóng có hiệu lực ngay và nằm ngoài phiên bản bản đồ. Phát hành bản mới thì lối đang đóng vẫn đóng (BR-03).
+- Mọi thay đổi khác nằm trong bản nháp. Khách không thấy cho đến khi phát hành.
+- Còn lỗi thì không phát hành được: phòng không có đường tới, cửa không mở ra lối đi, lối đi xuyên phòng, phòng chồng nhau, trùng số phòng, phòng chưa đặt tên. Ngã rẽ chưa có mốc chỉ là lời nhắc.
+- Khách đang đi dở giữ bản đồ lúc bắt đầu, nhưng vẫn tránh lối vừa đóng.
+- Đợt này một tài khoản vừa sửa vừa phát hành, nên chưa có duyệt chéo.
 
 ## Điều prototype chưa chứng minh
+
+Trang quản trị lưu dữ liệu trong trình duyệt, chưa có máy chủ, chưa kiểm tra quyền và chưa đọc được PDF, CAD hay BIM. Phòng chỉ là hình chữ nhật, lối đi chỉ nằm ngang hoặc dọc, và chưa thêm được tầng.
 
 Hình camera trong prototype là hành lang 3D mô phỏng, vị trí lúc nào cũng chính xác. Prototype chỉ trả lời câu hỏi "người dùng có hiểu và đi theo được không". Chưa trả lời: định vị bằng camera có đủ chính xác trong bệnh viện đông người không, máy yếu có chạy mượt không, đi 5 phút tốn bao nhiêu pin.
 

@@ -55,6 +55,15 @@ Trang người dùng và trang quản trị dùng chung `FloorMap`, nên ký hi�
 
 Khi dẫn đường, bản đồ xoay để hướng đi luôn ở phía trên. Rẽ phải trên biển cũng là rẽ phải trên bản đồ. Chữ trên bản đồ luôn đứng thẳng.
 
+## Trang quản trị
+
+Cùng màu, chữ và ký hiệu bản đồ với trang của khách, để người quản trị nhìn thấy đúng thứ khách thấy. Bản đồ chiếm phần lớn màn hình; bảng bên phải chỉ nói về thứ đang chọn.
+
+- Màu đỏ chỉ dành cho lối đóng, lỗi và việc xóa. Vì vậy "Đóng ngay" là nút đỏ, "Phát hành cho khách" là nút xanh.
+- Nói hậu quả trước khi bấm: đóng lối này thì khách không tới được nơi nào, nơi nào phải đi xa hơn.
+- Lỗi nào cũng có nút "Sửa" dẫn tới đúng chỗ trên bản đồ.
+- Không làm trang tổng quan với các ô số liệu, vì chưa có số liệu thật.
+
 ## Câu chữ
 
 - Nói hành động trước, rồi đến mốc và khoảng cách: "Rẽ phải, ở nhà vệ sinh, 8 m".
