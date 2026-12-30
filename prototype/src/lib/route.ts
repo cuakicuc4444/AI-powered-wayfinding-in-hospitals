@@ -23,12 +23,19 @@ export interface Step {
   heading: Point
   points: Point[]
   length: number
+  /** Chặng (mỗi tầng một chặng) và quãng từ đầu chặng tới chỗ làm bước này. */
+  leg: number
+  at: number
+  /** Mốc tại chỗ làm bước này. */
+  place?: string
 }
 
 export interface Route {
-  from: Room
+  /** Không có khi tính lại từ giữa hành lang. */
+  from?: Room
   to: Room
   steps: Step[]
+  legs: MapNode[][]
   path: MapNode[]
   length: number
   seconds: number
@@ -115,18 +122,50 @@ function toRuns(nodes: MapNode[]): Run[] {
 const runLength = (r: Run) => Math.hypot(r.nodes.at(-1)!.x - r.nodes[0].x, r.nodes.at(-1)!.y - r.nodes[0].y)
 const turnTitle: Record<Turn, string> = { straight: 'Đi thẳng', left: 'Rẽ trái', right: 'Rẽ phải', back: 'Quay lại' }
 
+const flip = ([x, y]: Point): Point => [-x || 0, -y || 0]
+
 export function findRoute(map: MapData, fromId: string, toId: string, closed: ReadonlySet<string> = new Set()): RouteResult {
   const from = map.rooms.find((r) => r.id === fromId && r.door)
   const to = map.rooms.find((r) => r.id === toId && r.door)
   if (!from || !to) return { ok: false, reason: 'unknown-place' }
   if (from.id === to.id) return { ok: false, reason: 'same-place' }
-
-  const byId = new Map(map.nodes.map((n) => [n.id, n]))
-  const roomById = new Map(map.rooms.map((r) => [r.id, r]))
   const doorEdge = map.edges.find((e) => e.id === `vao:${from.id}`)
   if (!doorEdge) return { ok: false, reason: 'no-path' }
   // Người dùng đứng ở hành lang trước cửa, không đứng trong phòng.
-  const start = byId.get(doorEdge.a)!
+  const start = map.nodes.find((n) => n.id === doorEdge.a)!
+  const towards = direction(start, map.nodes.find((n) => n.id === doorEdge.b)!)
+  // Ở cửa chính, người dùng đang đi vào nên quay lưng về phía cửa.
+  return plan(map, start, from.kind === 'exit' ? flip(towards) : towards, to, closed, from)
+}
+
+/** Tính tuyến từ một điểm bất kỳ trên hành lang, dùng khi đi lệch hoặc có lối vừa đóng. */
+export function findRouteFromPoint(map: MapData, floor: number, [x, y]: Point, facing: Point, toId: string, closed: ReadonlySet<string> = new Set()): RouteResult {
+  const to = map.rooms.find((r) => r.id === toId && r.door)
+  if (!to) return { ok: false, reason: 'unknown-place' }
+  const byId = new Map(map.nodes.map((n) => [n.id, n]))
+  const near = (n: MapNode) => Math.hypot(n.x - x, n.y - y)
+  const onNode = map.nodes.find((n) => n.floor === floor && near(n) < 0.05)
+  if (onNode) return plan(map, onNode, facing, to, closed)
+
+  let best: { edge: MapEdge; gap: number } | undefined
+  for (const edge of map.edges) {
+    const a = byId.get(edge.a)!
+    const b = byId.get(edge.b)!
+    if (edge.kind !== 'walk' || a.floor !== floor) continue
+    const gap = near(a) + near(b) - edge.length
+    if (!best || gap < best.gap) best = { edge, gap }
+  }
+  if (!best) return { ok: false, reason: 'no-path' }
+  const { edge } = best
+  const me: MapNode = { id: 'me', floor, x, y }
+  const half = (end: string, side: string): MapEdge => ({ ...edge, id: `${edge.id}#${side}`, a: 'me', b: end, length: near(byId.get(end)!) })
+  const split = { ...map, nodes: [...map.nodes, me], edges: [...map.edges, half(edge.a, 'a'), half(edge.b, 'b')] }
+  return plan(split, me, facing, to, new Set([...closed, edge.id]))
+}
+
+function plan(map: MapData, start: MapNode, startFacing: Point, to: Room, closed: ReadonlySet<string>, from?: Room): RouteResult {
+  const byId = new Map(map.nodes.map((n) => [n.id, n]))
+  const roomById = new Map(map.rooms.map((r) => [r.id, r]))
   const found = shortestPath(map, start.id, `cua:${to.id}`, closed)
   if (!found) return { ok: false, reason: 'no-path' }
 
@@ -140,6 +179,8 @@ export function findRoute(map: MapData, fromId: string, toId: string, closed: Re
   }
 
   legs.forEach((leg, legIndex) => {
+    const along = new Map([[leg[0].id, 0]])
+    for (let i = 1; i < leg.length; i++) along.set(leg[i].id, along.get(leg[i - 1].id)! + Math.hypot(leg[i].x - leg[i - 1].x, leg[i].y - leg[i - 1].y))
     const runs = toRuns(leg)
     const isLast = legIndex === legs.length - 1
     const target = roomById.get(leg.at(-1)!.roomId!)!
@@ -157,6 +198,9 @@ export function findRoute(map: MapData, fromId: string, toId: string, closed: Re
         heading: direction(node, foot),
         points: [[node.x, node.y]],
         length: 0,
+        leg: legIndex,
+        at: 0,
+        place: to.ref,
       })
       return
     }
@@ -172,27 +216,26 @@ export function findRoute(map: MapData, fromId: string, toId: string, closed: Re
     let facing: Point
     let exiting: Room | undefined
     if (legIndex === 0) {
-      const door = byId.get(`cua:${from.id}`)!
-      const towards = direction(start, door)
-      // Ở cửa chính, người dùng đang đi vào nên quay lưng về phía cửa.
-      facing = from.kind === 'exit' ? [-towards[0] || 0, -towards[1] || 0] : towards
+      facing = startFacing
     } else {
       exiting = roomById.get(leg[0].roomId!)!
       facing = runs.length ? runs.shift()!.dir : doorRun.dir
     }
 
+    let place: string | undefined
     runs.forEach((run, i) => {
       const turn = turnBetween(facing, run.dir)
       const end = run.nodes.at(-1)!
       const nextIsDoor = i === runs.length - 1
       const endName = nextIsDoor ? target.ref : (end.landmark ?? 'chỗ rẽ tiếp theo')
       const between = run.nodes.slice(1, -1).map(passedAt).filter(Boolean).map((id) => roomById.get(id!)!)
-      const passed = between.filter((r) => r.ref !== endName && r.id !== from.id).at(-1)
+      const passed = between.filter((r) => r.ref !== endName && r.id !== from?.id).at(-1)
       const metres = roundMetres(runLength(run))
       let title = turnTitle[turn]
       let detail = `Đi khoảng ${metres}\u00a0m${passed ? `, qua ${passed.ref},` : ''} đến ${endName}.`
       if (i === 0 && legIndex === 0) {
-        if (from.kind === 'exit') title = turn === 'straight' ? 'Đi thẳng vào sảnh' : title
+        if (!from) title = turn === 'back' ? 'Quay lại' : title
+        else if (from.kind === 'exit') title = turn === 'straight' ? 'Đi thẳng vào sảnh' : title
         else {
           title = turn === 'left' ? 'Đi về bên trái' : turn === 'right' ? 'Đi về bên phải' : 'Quay lưng lại, đi thẳng'
           detail = `Đứng quay mặt vào ${from.ref}. ${detail}`
@@ -210,13 +253,17 @@ export function findRoute(map: MapData, fromId: string, toId: string, closed: Re
         heading: run.dir,
         points: run.nodes.map((n) => [n.x, n.y]),
         length: runLength(run),
+        leg: legIndex,
+        at: along.get(run.nodes[0].id)!,
+        place,
       })
+      place = endName
       facing = run.dir
     })
 
     const side = turnBetween(facing, doorRun.dir)
     const where = side === 'left' ? 'ở bên trái bạn' : side === 'right' ? 'ở bên phải bạn' : side === 'back' ? 'ở ngay sau lưng bạn' : 'ở ngay trước mặt bạn'
-    const common = { turn: side, floor: target.floor, heading: facing, points: doorRun.nodes.map((n): Point => [n.x, n.y]), length: runLength(doorRun) }
+    const common = { turn: side, floor: target.floor, heading: facing, points: doorRun.nodes.map((n): Point => [n.x, n.y]), length: runLength(doorRun), leg: legIndex, at: along.get(doorRun.nodes[0].id)!, place: target.ref }
     if (isLast) {
       steps.push({
         ...common,
@@ -246,6 +293,7 @@ export function findRoute(map: MapData, fromId: string, toId: string, closed: Re
       from,
       to,
       steps,
+      legs,
       path,
       length: found.edges.reduce((sum, e) => sum + e.length, 0),
       seconds: found.seconds,

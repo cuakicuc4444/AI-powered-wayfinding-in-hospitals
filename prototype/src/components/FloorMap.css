@@ -133,3 +133,27 @@
   stroke: var(--paper);
   stroke-width: 4;
 }
+
+.map-user path {
+  fill: var(--sign);
+  stroke: var(--paper);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.map-user.is-unsure circle {
+  fill: var(--ink-soft);
+  fill-opacity: 0.25;
+  stroke: var(--ink-soft);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+}
+
+.is-compact .map-route {
+  stroke-width: 6;
+  stroke-dasharray: none;
+}
+
+.is-compact .map-building {
+  stroke-width: 2;
+}

@@ -1,18 +1,24 @@
 import '@fontsource-variable/overpass/wght.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Navigate as Redirect, Route, Routes } from 'react-router-dom'
-import { Navigate } from './guest/Navigate'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { CameraPage } from './guest/Camera'
+import { Home } from './guest/Home'
+import { Place } from './guest/Place'
+import { Steps } from './guest/Steps'
 import './styles/tokens.css'
 import './styles/base.css'
+import './guest/pages.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <Routes>
-        <Route path="/di" element={<Navigate />} />
-        {/* Tạm thời: các màn hình khác làm sau khi duyệt phong cách. */}
-        <Route path="*" element={<Redirect to="/di?tai=cua-chinh&den=noi-soi" replace />} />
+        <Route path="/" element={<Home />} />
+        <Route path="/noi/:id" element={<Place />} />
+        <Route path="/di" element={<CameraPage />} />
+        <Route path="/cac-buoc" element={<Steps />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   </StrictMode>,

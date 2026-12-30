@@ -16,6 +16,10 @@ interface Props {
   targetId?: string
   closed?: ReadonlySet<string>
   label: string
+  /** Người dùng: `yaw` theo bản vẽ, `sure` là còn định vị được. */
+  user?: { position: Point; yaw: number; sure: boolean }
+  /** Bản đồ nhỏ: chỉ hình khối và tuyến, không có chữ. */
+  compact?: boolean
 }
 
 /** Xoay theo góc vuông để `heading` hướng lên trên. */
@@ -24,6 +28,9 @@ function rotate([x, y]: Point, [hx, hy]: Point): Point {
   if (hx < 0) return [-y, x]
   return hy > 0 ? [-x, -y] : [x, y]
 }
+
+/** Góc của hướng nằm trên cùng, tính theo chiều kim đồng hồ từ hướng Bắc. */
+const turned = ([x, y]: Point) => (Math.atan2(x, -y) * 180) / Math.PI
 
 function bounds(points: Point[]) {
   const xs = points.map((p) => p[0])
@@ -44,7 +51,7 @@ function wrap(text: string, width: number, size: number) {
   return lines.every((l) => l.length <= max) ? lines : []
 }
 
-export function FloorMap({ map, floor, heading = [0, -1], focus, route, current, from, targetId, closed, label }: Props) {
+export function FloorMap({ map, floor, heading = [0, -1], focus, route, current, from, targetId, closed, label, user, compact }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState<Point>([0, 0])
 
@@ -58,9 +65,9 @@ export function FloorMap({ map, floor, heading = [0, -1], focus, route, current,
   const [width, height] = size
   const whole: Point[] = [[0, 0], map.size]
   const b = bounds((focus?.length ? focus : whole).map((p) => rotate(p, heading)))
-  const margin = focus?.length ? 7 : 3
-  const spanX = Math.max(b.x1 - b.x0 + margin * 2, focus?.length ? 26 : 0)
-  const spanY = Math.max(b.y1 - b.y0 + margin * 2, focus?.length ? 20 : 0)
+  const margin = compact ? 8 : focus?.length ? 7 : 3
+  const spanX = Math.max(b.x1 - b.x0 + margin * 2, focus?.length && !compact ? 26 : 0)
+  const spanY = Math.max(b.y1 - b.y0 + margin * 2, focus?.length && !compact ? 20 : 0)
   const scale = Math.min(width / spanX, height / spanY)
   const cx = (b.x0 + b.x1) / 2
   const cy = (b.y0 + b.y1) / 2
@@ -80,7 +87,7 @@ export function FloorMap({ map, floor, heading = [0, -1], focus, route, current,
   const fontSize = scale > 9 ? 15 : 13
 
   return (
-    <div className="floor-map" ref={box}>
+    <div className={compact ? 'floor-map is-compact' : 'floor-map'} ref={box}>
       {width > 0 && (
         <svg width={width} height={height} role="img" aria-label={label}>
           <defs>
@@ -118,7 +125,7 @@ export function FloorMap({ map, floor, heading = [0, -1], focus, route, current,
             </>
           )}
 
-          {rooms.map((r) => {
+          {!compact && rooms.map((r) => {
             // Lối đi chạy giữa sảnh, nên đặt tên sảnh lệch sang một bên.
             const [rx, ry, rw, rh] = r.rect
             const full = rectOf(r.kind === 'open' ? [rx, ry, rw * 0.42, rh] : r.rect)
@@ -144,7 +151,7 @@ export function FloorMap({ map, floor, heading = [0, -1], focus, route, current,
             )
           })}
 
-          {rooms.filter((r) => r.kind === 'exit').map((r) => {
+          {!compact && rooms.filter((r) => r.kind === 'exit').map((r) => {
             const [x, y, w] = r.rect
             const a = px([x, map.size[1]])
             const c = px([x + w, map.size[1]])
@@ -171,6 +178,11 @@ export function FloorMap({ map, floor, heading = [0, -1], focus, route, current,
           {from && (
             <g transform={`translate(${px(from).join(' ')})`} className="map-from">
               <circle r="9" />
+            </g>
+          )}
+          {user && (
+            <g transform={`translate(${px(user.position).join(' ')})`} className={`map-user${user.sure ? '' : ' is-unsure'}`}>
+              {user.sure ? <path d="M0,-15 L11,11 L0,5 L-11,11 Z" transform={`rotate(${(-user.yaw * 180) / Math.PI - turned(heading)})`} /> : <circle r="16" />}
             </g>
           )}
         </svg>

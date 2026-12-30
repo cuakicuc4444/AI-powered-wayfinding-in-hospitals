@@ -1,0 +1,137 @@
+import { ChevronRight, MapPin, Search, X } from 'lucide-react'
+import { useRef } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { APP_NAME, hospital } from '../data/hospital'
+import { findRoom, whereIs } from '../lib/place'
+import { findRoute, roundMetres } from '../lib/route'
+import { searchRooms } from '../lib/search'
+import type { Room } from '../lib/types'
+
+const AMENITIES = ['Nhà vệ sinh', 'Nhà thuốc', 'Thu viện phí', 'Căng tin', 'Quầy hướng dẫn', 'Cửa chính']
+
+export function Home() {
+  const [params, setParams] = useSearchParams()
+  const input = useRef<HTMLInputElement>(null)
+  const query = params.get('tim') ?? ''
+  const here = findRoom(hospital, params.get('tai'))
+  const badCode = params.has('tai') && !here
+  const results = searchRooms(hospital.rooms, query).filter((r) => r.id !== here?.id)
+  const places = hospital.rooms.filter((r) => r.kind === 'dest' && r.id !== here?.id)
+
+  const metres = (room: Room) => {
+    const result = here && findRoute(hospital, here.id, room.id)
+    return result?.ok ? result.route.length : undefined
+  }
+  const search = (text: string) => {
+    const next = new URLSearchParams(params)
+    if (text) next.set('tim', text)
+    else next.delete('tim')
+    setParams(next, { replace: true })
+  }
+  const link = (id: string) => `/noi/${id}${here ? `?tai=${here.id}` : ''}`
+
+  const item = (room: Room) => {
+    const far = metres(room)
+    return (
+      <li key={room.id}>
+        <Link to={link(room.id)}>
+          <span>
+            <strong>{room.name}</strong>
+            {whereIs(hospital, room)}
+            {far !== undefined && `, cách ${roundMetres(far)} m`}
+          </span>
+          <ChevronRight size={20} aria-hidden />
+        </Link>
+      </li>
+    )
+  }
+
+  return (
+    <main className="page">
+      <p className="app-name">{APP_NAME}</p>
+      {here && (
+        <p className="here">
+          <MapPin size={20} aria-hidden />
+          <span>
+            Bạn đang ở <strong>{here.name}</strong>, tầng {here.floor}
+          </span>
+        </p>
+      )}
+      {badCode && <p className="here">Mã QR này không có trong bản đồ. Bạn vẫn tìm được nơi đến, camera sẽ xác định vị trí sau.</p>}
+      <h1>Bạn cần đến đâu?</h1>
+      <div className="search">
+        <Search size={22} aria-hidden />
+        <input
+          ref={input}
+          type="text"
+          inputMode="search"
+          enterKeyHint="search"
+          autoComplete="off"
+          aria-label="Tên khoa, phòng hoặc số phòng"
+          placeholder="Tên phòng hoặc số phòng"
+          value={query}
+          onChange={(e) => search(e.target.value)}
+        />
+        {query && (
+          <button
+            type="button"
+            aria-label="Xóa chữ đã gõ"
+            onClick={() => {
+              search('')
+              input.current?.focus()
+            }}
+          >
+            <X size={22} aria-hidden />
+          </button>
+        )}
+      </div>
+
+      <p className="visually-hidden" role="status">
+        {query && `${results.length} kết quả`}
+      </p>
+
+      {query ? (
+        results.length ? (
+          <ul className="places">{(here ? [...results].sort((a, b) => Number(a.name !== results[0].name) - Number(b.name !== results[0].name) || (metres(a) ?? 0) - (metres(b) ?? 0)) : results).map(item)}</ul>
+        ) : (
+          <div className="none">
+            <p>
+              Không có nơi nào tên “{query}”. Thử số phòng in trên giấy khám, hoặc hỏi quầy hướng dẫn.
+            </p>
+            <Link className="btn" to={link('huong-dan')}>
+              Đến quầy hướng dẫn
+            </Link>
+          </div>
+        )
+      ) : (
+        <>
+          <ul className="amenities" aria-label="Hay tìm">
+            {AMENITIES.filter((name) => name !== here?.name).map((name) => {
+              const found = hospital.rooms.filter((r) => r.name === name)
+              return (
+                <li key={name}>
+                  {found.length === 1 ? (
+                    <Link className="btn" to={link(found[0].id)}>
+                      {name}
+                    </Link>
+                  ) : (
+                    <button type="button" className="btn" onClick={() => search(name)}>
+                      {name}
+                    </button>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+          {hospital.floors.map(({ level, name }) => (
+            <section key={level}>
+              <h2>{name}</h2>
+              <ul className="places">{places.filter((r) => r.floor === level).map(item)}</ul>
+            </section>
+          ))}
+        </>
+      )}
+      <p className="note">Bản thử. Bệnh viện và số liệu là dữ liệu minh họa.</p>
+    </main>
+  )
+}

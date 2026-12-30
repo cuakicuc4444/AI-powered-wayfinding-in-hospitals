@@ -1,0 +1,437 @@
+.live {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.app {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--ink);
+}
+
+.stage {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.stage canvas:active {
+  cursor: grabbing;
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--on-sign);
+}
+
+/* Lớp chỉ dẫn không chặn thao tác kéo hình. */
+.hud {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: max(var(--s2), env(safe-area-inset-top)) var(--s2) var(--s2);
+  pointer-events: none;
+}
+
+.hud button {
+  pointer-events: auto;
+}
+
+/* Tấm biển: nền xanh, viền trắng lùi vào trong như biển chỉ dẫn ngoài đường. */
+.sign {
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--sign);
+  color: var(--on-sign);
+}
+
+.sign-face {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 84px;
+  padding: var(--s2) var(--s3);
+  border: 2px solid var(--on-sign);
+  border-radius: var(--radius);
+  line-height: 1.25;
+}
+
+.sign-icon {
+  height: 52px;
+}
+
+.sign-icon svg {
+  display: block;
+}
+
+.sign h1 {
+  font-size: var(--text-sign);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.sign-metres {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sign-metres strong {
+  font-size: var(--text-sign);
+  font-weight: 800;
+}
+
+/* Nút thang máy: con số phải bấm, không phải hướng đi. */
+.floor-button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  /* Overpass đặt chữ số hơi cao so với giữa dòng. */
+  padding-top: 0.12em;
+  border: 3px solid currentcolor;
+  border-radius: var(--radius);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.card {
+  display: flex;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--radius);
+  background: var(--paper);
+  line-height: 1.35;
+}
+
+.card > svg {
+  flex: none;
+  color: var(--sign);
+}
+
+.card > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.card h1 {
+  font-size: var(--text-l);
+}
+
+.card-low {
+  margin-top: auto;
+}
+
+.card-last {
+  margin-top: var(--s2);
+  color: var(--ink-soft);
+  font-size: var(--text-s);
+}
+
+.card progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin-top: var(--s3);
+  border: 0;
+  border-radius: 4px;
+  background: var(--room);
+  appearance: none;
+  overflow: hidden;
+}
+
+.card progress::-webkit-progress-bar {
+  background: var(--room);
+}
+
+.card progress::-webkit-progress-value {
+  background: var(--sign);
+}
+
+.card progress::-moz-progress-bar {
+  background: var(--sign);
+}
+
+.edge {
+  position: absolute;
+  top: 45%;
+  display: grid;
+  justify-items: center;
+  padding: var(--s3);
+  background: var(--sign);
+  color: var(--on-sign);
+  font-weight: 700;
+}
+
+.edge-left {
+  left: 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.edge-right {
+  right: 0;
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.low {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s2);
+  margin-top: auto;
+}
+
+.mini {
+  position: relative;
+  flex: none;
+  width: 116px;
+  height: 116px;
+  padding: 0;
+  border: 3px solid var(--paper);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--ground);
+}
+
+.mini > svg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 26px;
+  height: 26px;
+  padding: 4px;
+  background: var(--paper);
+}
+
+.chip {
+  padding: var(--s1) var(--s3);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-size: var(--text-s);
+  font-weight: 600;
+}
+
+.map-sheet {
+  display: flex;
+  flex: 0 0 56%;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--paper);
+}
+
+.map-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s2) var(--s2) var(--s2) var(--s4);
+}
+
+.map-head h2 {
+  font-size: var(--text-l);
+}
+
+.map-head .btn {
+  margin-left: auto;
+}
+
+.map-sheet .floor-map {
+  flex: 1;
+}
+
+.bar,
+.sheet {
+  padding: var(--s3) var(--s4) max(var(--s3), env(safe-area-inset-bottom));
+  background: var(--paper);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 76px;
+  line-height: 1.3;
+}
+
+.bar p,
+.bar-ask strong {
+  flex: 1;
+  min-width: 0;
+}
+
+.bar span {
+  display: block;
+  color: var(--ink-soft);
+  font-size: var(--text-s);
+  font-variant-numeric: tabular-nums;
+}
+
+.btn-stop {
+  border-color: var(--stop);
+  background: var(--stop);
+  color: var(--on-sign);
+}
+
+.sheet {
+  display: grid;
+  gap: var(--s3);
+}
+
+.sheet h1 {
+  font-size: var(--text-sign);
+  font-weight: 800;
+}
+
+.lift {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s4);
+}
+
+.lift .floor-button {
+  height: 96px;
+  border-width: 4px;
+  color: var(--sign);
+  font-size: 4rem;
+}
+
+/* Bảng mô phỏng: xám, viền đứt, không dùng màu của sản phẩm. */
+.sim {
+  flex: none;
+  max-height: 55dvh;
+  padding: var(--s2) var(--s4) var(--s3);
+  overflow: auto;
+  border-top: 2px dashed var(--control-line);
+  background: var(--ground);
+  font-size: var(--text-s);
+}
+
+.sim h2 {
+  font-size: var(--text-s);
+}
+
+.sim-head p {
+  display: none;
+}
+
+.sim-main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+  margin-top: var(--s1);
+}
+
+.sim-walk {
+  touch-action: none;
+  user-select: none;
+}
+
+.sim-walk:active:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.sim-more {
+  display: none;
+  gap: var(--s3);
+  margin-top: var(--s3);
+}
+
+.sim-more.is-open {
+  display: grid;
+}
+
+.sim-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+}
+
+.sim .btn {
+  padding-inline: var(--s2);
+}
+
+.sim label {
+  display: grid;
+  gap: var(--s1);
+}
+
+@media (min-width: 860px) {
+  .live {
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .app {
+    flex: 0 1 480px;
+  }
+
+  .sim {
+    width: 320px;
+    max-height: none;
+    padding: var(--s5);
+    border-top: 0;
+    border-left: 2px dashed var(--control-line);
+  }
+
+  .sim h2 {
+    font-size: var(--text-m);
+  }
+
+  .sim-head p {
+    display: block;
+    margin: var(--s1) 0 var(--s4);
+  }
+
+  .sim-main {
+    grid-template-columns: 1fr;
+  }
+
+  .sim-toggle {
+    display: none;
+  }
+
+  .sim-more {
+    display: grid;
+  }
+
+  .sim-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Máy nằm ngang: nhường chiều cao cho hình camera. */
+@media (max-height: 480px) and (max-width: 859px) {
+  .sim h2 {
+    display: none;
+  }
+
+  .sign-face {
+    min-height: 0;
+  }
+
+  .mini {
+    width: 84px;
+    height: 84px;
+  }
+}
