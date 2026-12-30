@@ -1,24 +1,23 @@
 # Phụ lục — AI Research & Benchmark
-**25/12/2026 · Bằng chứng kỹ thuật bước đầu, không phải kết quả nghiệm thu**
+**Cập nhật 30/12/2026 · Bằng chứng kỹ thuật bước đầu, không phải kết quả nghiệm thu**
 
-## 1. Hướng AI lựa chọn
-Hybrid Visual Positioning System: GPS ưu tiên khu vực + OpenCV frame quality + MegaLoc (8448D) + FAISS Top-K + SuperPoint/LightGlue + RANSAC + PaddleOCR/multi-frame → anchor/floor; khi có Spatial Map metric, 2D–3D và intrinsics thì thử PnP-RANSAC để ước lượng 6-DoF. Ảnh/video khảo sát dựng map bằng COLMAP; dựng mesh để hiển thị, BIM bổ sung nếu có. A* trên graph an toàn.
+## 1. Vai trò trong kiến trúc mới
+Định vị bằng ảnh là **một ứng viên** cho `VpsProvider` sau Positioning Gateway, cạnh QR, BLE, UWB và SDK thương mại (IndoorAtlas thử trước). Chỉ đầu tư sâu khi số đo trên cùng tuyến thử cho thấy lợi thế.
 
-| Bài toán | Top 1 ưu tiên | Thay thế |
+Pipeline: OpenCV lọc khung hình → MegaLoc (8448D) → FAISS Top-K → ghép điểm đặc trưng + RANSAC → mốc và tầng; có bản đồ metric và thông số camera thì thử PnP-RANSAC cho 6-DoF.
+
+| Bài toán | Ưu tiên | Thay thế |
 |---|---|---|
 | Frame extraction/quality | OpenCV | FFmpeg, Kornia |
 | 3D reconstruction/SfM | COLMAP | OpenMVG/Meshroom |
 | Global descriptor | MegaLoc | AnyLoc, CosPlace |
 | Vector retrieval | FAISS | pgvector, Qdrant |
-| Local feature | SuperPoint | SIFT, DISK, ALIKED |
-| Feature matching | LightGlue | BFMatcher, SuperGlue |
+| Local feature | ALIKED hoặc DISK | SIFT |
+| Feature matching | LightGlue | BFMatcher |
 | Geometric verification | RANSAC | USAC/MAGSAC++ |
 | Floor signs | PaddleOCR | Tesseract, EasyOCR |
-| Pose estimation | PnP-RANSAC | EPnP trong RANSAC + refine |
-| Pipeline tham khảo | HLoc | PyCOLMAP + OpenCV tự ghép |
-| Routing | A* | Dijkstra |
 
-Lý do chọn: GPU sẵn có (cần xác nhận), khả năng tích hợp pipeline hierarchical localization, chi phí thấp và fallback. SIFT/ORB là baseline nhẹ. Không khẳng định Top 1 tốt nhất trên bệnh viện khi chưa có benchmark; cần kiểm giấy phép từng model/weight, version và nguồn dataset, đặc biệt SuperPoint.
+SuperPoint đã dùng trong đề xuất cũ nhưng giấy phép chỉ cho nghiên cứu phi thương mại, không phù hợp sản phẩm thương mại.
 
 ## 2. Kết quả PoC v0.2 CPU — người dùng cung cấp
 6 ảnh tham chiếu và 6 known query biến đổi tổng hợp từ demo, không có unknown.
@@ -30,7 +29,7 @@ Lý do chọn: GPU sẵn có (cần xác nhận), khả năng tích hợp pipeli
 | MegaLoc | 0% (0/6) | 21.344 | 663.665 | 760.61 |
 | Hybrid | 100% (6/6) | 7.076 | 1049.835 | 1242.1725 |
 
-FAR chưa đo (unknown_n=0). Đây là smoke test dữ liệu tổng hợp, không chọn model chỉ từ kết quả này. PoC là discrete reference, không phải 6-DoF.
+FAR chưa đo (unknown_n=0). Đây là smoke test dữ liệu tổng hợp, không chọn model từ kết quả này.
 
 ## 3. Kết quả MegaLoc GPU Google Colab — người dùng cung cấp
 
@@ -43,17 +42,18 @@ FAR chưa đo (unknown_n=0). Đây là smoke test dữ liệu tổng hợp, khô
 | Thiếu sáng | 0.9033 | 40.27 |
 | Che khuất | 0.8230 | 42.48 |
 
-Vector shape [1, 8448]. Trung bình 39.85 ms qua 6 phép đo warm-up/đã khởi tạo model. Chỉ so ảnh mẫu, chưa có độ chính xác trên dataset bệnh viện; similarity không phải xác suất. Không so trực tiếp latency GPU descriptor-only với PoC CPU retrieval/verification end-to-end.
+Vector shape [1, 8448]. Trung bình 39.85 ms qua 6 phép đo đã khởi tạo model. Chỉ so ảnh mẫu; similarity không phải xác suất.
 
 ## 4. Kế hoạch kiểm chứng tiếp
+
 | Test | Cần đo | Điều kiện |
 |---|---|---|
-| T1 Retrieval | Recall@K, FAR, coverage, nhầm tầng, p50/p95 | Ảnh nhiều góc/tầng giống, ánh sáng/mờ/che; reference/validation/test độc lập theo phiên. |
-| T2 Reconstruction | Register rate, số landmark, reprojection error, mốc kiểm scale/alignment | Quay di chuyển có overlap/parallax; không dùng chỉ quay 360 tại một chỗ. |
-| T3 Pose | Sai số mét/góc và pose success rate | Camera calibration, 2D–3D, ground truth độc lập, nhiều góc/tầng. |
-| T4 End-to-end | Tìm đúng đích, độ trễ web/mobile kể cả mạng, lỗi quyền/unknown | Graph đã duyệt; GPS sai/denied, QR fallback, không lưu query. |
+| T1 So provider | Đúng tầng, đúng phòng, sai số P50/P90/P95, thời gian phục hồi | IndoorAtlas và ít nhất một phương án khác, cùng tuyến, cùng thiết bị. |
+| T2 Retrieval | Recall@K, FAR, coverage, nhầm tầng | Tách reference/validation/test theo phiên. |
+| T3 Map pipeline | Nhập một IFC/CAD → 3D → graph → dùng trên điện thoại | So với mốc đo. |
+| T4 End-to-end | GPS → indoor, đến đúng cửa, mất mạng | iPhone và nhiều mẫu Android. |
 
-Không đủ bằng chứng thì trả unknown/ambiguous; không khóa tầng từ GPS; không giả 6-DoF. KPI đề xuất trong SRS, mentor duyệt lại sau test. Không đưa dữ liệu bệnh viện lên Colab nếu chưa có quyền.
+Không đủ bằng chứng thì trả unknown/ambiguous. Không đưa dữ liệu địa điểm lên dịch vụ ngoài khi chưa có quyền.
 
 ## 5. Nguồn kỹ thuật tham khảo
 - MegaLoc: https://github.com/gmberton/MegaLoc
@@ -63,6 +63,4 @@ Không đủ bằng chứng thì trả unknown/ambiguous; không khóa tầng t�
 - FAISS: https://github.com/facebookresearch/faiss
 - OpenCV: https://docs.opencv.org/
 - PaddleOCR: https://github.com/PaddlePaddle/PaddleOCR
-- Nguồn nội bộ: MediNav AI Master Document 24/12/2026; PoC v0.1/v0.2; benchmark CPU/GPU người dùng cung cấp.
-
-Các liên kết là nguồn đọc kỹ thuật; phụ lục không phải báo cáo xác minh giấy phép hay benchmark mới.
+- Nguồn nội bộ: PoC v0.1/v0.2; benchmark CPU/GPU do người dùng cung cấp.

@@ -1,21 +1,24 @@
-# MediNav AI — Information Architecture
+# Universal 3D Indoor–Outdoor Navigation — Information Architecture
 
-Sitemap đề xuất, chờ mentor duyệt. Cấu trúc 4 cấp: Website → khu vực → màn hình → chức năng.
+Sitemap đề xuất, chờ mentor duyệt. Ba sản phẩm: app người dùng, console quản trị, cổng nhà phát triển.
 
 ```mermaid
-flowchart TD
-  R[MediNav Website] --> U[Người dùng]
-  R --> Q[Quản trị]
+flowchart LR
+  R[Navigation Platform] --> U[App người dùng]
+  R --> Q[Map Studio và Venue Console]
+  R --> D[Developer Portal]
 
-  U --> TC[Trang chủ] --> TC1["Chọn địa điểm<br/>Ô tìm kiếm<br/>Đổi cỡ chữ"]
-  U --> DD[Điểm đến] --> DD1["Kết quả tìm kiếm<br/>Danh mục khoa, tầng<br/>Thông tin điểm đến"]
-  U --> VT[Xác định vị trí] --> VT1["Chạm NFC / quét QR<br/>Quay video<br/>Chọn tay<br/>Xác nhận tầng"]
-  U --> DN[Dẫn đường] --> DN1["Bản đồ 2D<br/>Chỉ dẫn từng chặng<br/>Mũi tên camera<br/>Tính lại đường<br/>Đã đến nơi"]
-  U --> HT[Hỗ trợ] --> HT1["Câu hỏi thường gặp<br/>Liên hệ nhân viên"]
+  U --> U1[Tìm kiếm] --> U1a["Địa điểm, phòng, tiện ích<br/>Chia sẻ điểm đến"]
+  U --> U2[Vị trí] --> U2a["Vị trí trực tiếp<br/>Quét QR<br/>Chọn tay, xác nhận tầng"]
+  U --> U3[Dẫn đường] --> U3a["Bản đồ 2D/3D<br/>Từng bước, AR<br/>Lộ trình tiếp cận<br/>Nhiều điểm đến"]
+  U --> U4[Cài đặt] --> U4a["Ngôn ngữ, đơn vị<br/>Bản đồ ngoại tuyến<br/>Quyền riêng tư"]
 
-  Q --> DNH[Đăng nhập] --> DNH1["Phân quyền"]
-  Q --> DM[Địa điểm, khoa phòng] --> DM1["Thêm, sửa, ẩn<br/>Tên gọi khác"]
-  Q --> BD[Bản đồ, đường đi] --> BD1["Node, edge<br/>Khu vực cấm<br/>Mã NFC, QR"]
-  Q --> KS[Dữ liệu khảo sát] --> KS1["Tải ảnh, video<br/>Lọc, gắn nhãn<br/>Tạo chỉ mục"]
-  Q --> PH[Phát hành] --> PH1["Duyệt<br/>Khôi phục<br/>Lịch sử thao tác"]
+  Q --> Q1[Nhập dữ liệu] --> Q1a["BIM/IFC, CAD, PDF<br/>Quét điện thoại<br/>Khu ngoài tòa nhà"]
+  Q --> Q2[Dựng bản đồ] --> Q2a["Sửa 2D/3D<br/>Căn tầng<br/>Đồ thị đường đi"]
+  Q --> Q3[Phát hành] --> Q3a["Kiểm topology<br/>Phê duyệt<br/>Phiên bản, lịch sử"]
+  Q --> Q4[Địa điểm] --> Q4a["Tòa nhà, tầng, POI<br/>Giờ mở, lối đóng<br/>Phân quyền, thương hiệu"]
+  Q --> Q5[Analytics] --> Q5a["Đúng đích, đúng tầng<br/>Heatmap<br/>Chất lượng định vị"]
+
+  D --> D1[API và SDK] --> D1a["Tài liệu, code mẫu<br/>Sandbox"]
+  D --> D2[Tài khoản] --> D2a["API key, webhook<br/>Quota, billing"]
 ```

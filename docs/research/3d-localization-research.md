@@ -1,6 +1,8 @@
 <!-- md-style -->
 # Định vị bằng mô hình 3D
 
+> **Cập nhật 30/12/2026:** dự án chuyển sang nền tảng 3D trong nhà và ngoài trời cho nhiều loại địa điểm, có app iOS/Android (xem [Brief](../project-design/02_Project_Brief.md)). Nội dung này áp dụng cho ứng viên VpsProvider. Giới hạn AR trên Safari chỉ còn đúng với bản web; app native dùng ARKit/ARCore.
+
 > Làm được trên máy sẵn có bằng công cụ mã nguồn mở, nhưng trên web iPhone chỉ biết vị trí từng lần chụp, mũi tên không tự bám khi khách đi.
 
 Tra cứu ngày 25/12/2026. Chưa chạy thử trên dữ liệu thật.

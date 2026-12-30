@@ -1,6 +1,8 @@
 <!-- md-style -->
 # Chỉ đường trong bệnh viện: thế giới đã làm gì
 
+> **Cập nhật 30/12/2026:** dự án chuyển sang nền tảng 3D trong nhà và ngoài trời cho nhiều loại địa điểm, có app iOS/Android (xem [Brief](../project-design/02_Project_Brief.md)). Mục đề xuất bên dưới viết cho phạm vi 4 tuần, chỉ web; số liệu khảo sát vẫn dùng được. Tên MediNav là tên cũ.
+
 > Ý tưởng của MediNav đã có sản phẩm thật, kể cả ở Việt Nam, nên nhóm cần chọn điểm khác biệt trước khi làm tiếp.
 
 **?Cần biết ngay:** theo blog của Xense AR, nền tảng của Viettel High Tech đã triển khai ở **Bệnh viện Bạch Mai**: quét QR, chạy trên web, định vị bằng camera, không cần cài app. Mô tả này gần trùng brief MediNav.

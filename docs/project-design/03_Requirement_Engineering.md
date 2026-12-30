@@ -1,192 +1,288 @@
-# MediNav AI — Requirement Engineering / SRS v1.1
-**25/12/2026 · Review draft · Không phải baseline đã duyệt**
+# Universal 3D Indoor–Outdoor Navigation — Requirement Engineering / SRS v2.0
+**30/12/2026 · Review draft · Không phải baseline đã duyệt**
 
-## 1. Cơ sở và phân tích yêu cầu
+## 1. Cơ sở
 
-Nguồn: mindmap người dùng 25/12/2026 (tài liệu 01); Project Brief v1.1 (02); SRS v1.0 ngày 24/12/2026 và trao đổi Hybrid VPS. Bảo toàn ID FR-01–24/NFR-01–11/UC-01–07/US-01–09 từ SRS v1.0; bổ sung ID mới cho GPS, video, spatial map, 3D và pose. Không khẳng định đã phỏng vấn bệnh viện.
+Nguồn: sơ đồ tính năng (8 nhóm), tài liệu "Giải pháp BIM GPS Asset" (ChatGPT soạn) và SRS v1.1. Bản v2.0 đánh lại mã yêu cầu theo tài liệu nguồn (NAV, POS, MAP) và bổ sung mã cho các nhóm còn lại; mã FR/US cũ không còn dùng. Chưa phỏng vấn khách hàng hay địa điểm nào.
 
-- Đã xác nhận trong trao đổi: chủ đề chỉ đường bệnh viện, mobile web, 2–3 người/4 tuần, được khảo sát ảnh/video khu được phép, hướng dùng GPS kết hợp hình ảnh và dựng 3D từ khảo sát, BIM nếu có.
-- Đề xuất để mentor duyệt: P0 pilot 1 tầng/khu 10–20 POI; mục tiêu quy mô 100–150 POI theo mindmap mới; P1 6-DoF và đa tầng trong pilot nếu đủ dữ liệu/thời gian; P2 tracking AR world-anchored, native và mở rộng.
-- Thu thập yêu cầu còn lại: walkthrough bệnh viện, phỏng vấn đại diện/nhân viên, kiểm tra luồng khách, hỏi quy định tuyến riêng tư, điều kiện khảo sát, nhu cầu người hạn chế vận động. Ghi người xác nhận, ngày và biên bản.
-
-| Stakeholder ID | Đối tượng | Nhu cầu |
+| Stakeholder | Persona (tài liệu 02) | Nhu cầu chính |
 |---|---|---|
-| B01 | Bệnh nhân, người nhà, khách | Tìm khoa/phòng và nhận chỉ dẫn rõ, không đăng nhập. |
-| B02 | Người cao tuổi, người hạn chế vận động | Giao diện dễ đọc, tuyến phù hợp nếu đã kiểm chứng, fallback. |
-| B03 | Nhân viên, thực tập sinh | Tra cứu điểm đến, hiểu không gian nhanh. |
-| B04 | Admin, surveyor, reviewer bệnh viện | Quản lý POI, graph, ảnh, bản đồ, dữ liệu AI, phiên bản. |
-| B05 | Mentor, nhóm | Giải pháp có benchmark, chi phí hợp lý, demo đúng phạm vi. |
+| B01 Người dùng cuối | PER-01, 02, 03 | Tìm đúng đích, chỉ dẫn rõ, riêng tư. |
+| B02 Vận hành bản đồ | PER-04, 05 | Tạo và giữ bản đồ đúng. |
+| B03 Khách hàng doanh nghiệp | PER-06 | Quản lý địa điểm, phân quyền, báo cáo. |
+| B04 Nhà phát triển | PER-07 | API, SDK ổn định. |
+| B05 Mentor, nhóm | — | Phạm vi khả thi, có số đo. |
 
-Cập nhật 28/12/2026 theo mindmap mới: định hướng nền tảng nhiều địa điểm, bệnh viện làm trước (FR-32, NFR-13, BR-13, US-13) và thẻ NFC kèm QR (FR-33, US-12). Phương án xác định tầng chờ mentor chọn (D08): A. NFC kèm QR (đề xuất); B. Bluetooth beacon (web iPhone không đọc được); C. Wi-Fi (trình duyệt không đọc được tín hiệu, cần hệ thống mạng của địa điểm).
+### 1.1. User role model (draft)
 
-## 2. Functional requirements (FR)
+Tên và nhóm role theo sơ đồ "User Role Model (Draft)". Cột quyền và use case là đề xuất, chờ duyệt.
 
-P0 = đề xuất bắt buộc pilot; P1 = thử nghiệm nếu đủ điều kiện; không phải trạng thái đã duyệt. AC là tiêu chí nghiệm thu; TC-xx kiểm AC của FR-xx. Tất cả test chưa chạy cho sản phẩm.
+| Nhóm | Role | Đăng nhập | Quyền chính | Use case |
+|---|---|---|---|---|
+| Navigation Users | R01 Guest / Visitor — Khách vãng lai | Không | Tìm đích, định vị, dẫn đường ở khu công cộng. | UC-01–04 |
+| Navigation Users | R02 Employee / Staff — Nhân viên | Có | Như R01, thêm khu nội bộ được phép. | UC-01–04 |
+| Management Users | R03 Map Creator — Chuyên viên tạo bản đồ | Có | Nhập dữ liệu, dựng và sửa bản đồ nháp. | UC-05 |
+| Management Users | R04 Facility Manager — Quản lý cơ sở vật chất | Có | Sửa POI, đóng lối, duyệt và phát hành. | UC-06, 07 |
+| Management Users | R05 Enterprise Admin — Quản trị tổ chức | Có | Người dùng, phân quyền, cấu hình, báo cáo trong tenant; duyệt và phát hành bản đồ. | UC-07, 08 |
+| Technical Users | R06 Platform Operator — Vận hành nền tảng | Có | Tạo và khóa tenant, giám sát hệ thống; không mặc định đọc dữ liệu riêng của tenant. | Chưa có use case |
+| Technical Users | R07 API / SDK Integrator — Nhà tích hợp (mở rộng) | Có | API key, sandbox, gọi API trong phạm vi được cấp. | UC-09 |
+
+Người dựng bản đồ (R03) và người phát hành (R04 hoặc R05) tách nhau để có bước duyệt chéo.
+
+#### Ma trận phân quyền (đề xuất)
+
+**X** xem · **T** thêm · **S** sửa · **Xó** xóa · **D** duyệt, phát hành · — không có quyền
+
+| Dữ liệu / chức năng | R01 | R02 | R03 | R04 | R05 | R06 | R07 |
+|---|---|---|---|---|---|---|---|
+| Bản đồ công khai đã phát hành, tìm đích, dẫn đường | X | X | X | X | X | — | X |
+| Khu nội bộ đã phát hành | — | X | X | X | X | — | — |
+| Dữ liệu nhập và file nguồn (BIM, CAD, ảnh quét) | — | — | X T S Xó | X | X | — | — |
+| Bản đồ nháp: hình học, nút, cạnh | — | — | X T S Xó | X | X | — | — |
+| POI, phòng, tên gọi khác (trên bản nháp) | — | — | X T S Xó | X T S Xó | X | — | — |
+| Lối đóng tạm, giờ hoạt động | — | — | X | X T S Xó | X | — | — |
+| Phiên bản bản đồ: phê duyệt, phát hành, rollback | — | — | X | X D | X D | — | — |
+| Tòa nhà, cơ sở | — | — | X | X S | X T S Xó | — | — |
+| Người dùng và phân quyền trong tenant | — | — | — | — | X T S Xó | — | — |
+| Cấu hình, thương hiệu | — | — | — | — | X T S | — | — |
+| Báo cáo analytics | — | — | — | X | X | — | — |
+| Audit log | — | — | — | X | X | — | — |
+| Tenant: tạo, khóa | — | — | — | — | — | X T S | — |
+| Giám sát hệ thống (log kỹ thuật, sức khỏe dịch vụ) | — | — | — | — | — | X | — |
+| API key, webhook | — | — | — | — | X T S Xó | — | X T S Xó |
+
+Quy tắc đi kèm:
+
+- Quyền của R02–R05 chỉ có hiệu lực trong địa điểm hoặc tenant được cấp.
+- R07 chỉ quản lý key của mình, trong quota R05 cấp; chỉ đọc dữ liệu công khai, muốn đọc thêm phải được cấp riêng.
+- Bản đã phát hành và audit log không sửa, không xóa được.
+- Mọi người dùng, gồm cả khách, được xóa lịch sử vị trí của chính mình.
+- Máy chủ kiểm quyền ở từng API; ẩn nút trên giao diện là chưa đủ.
+
+**Đợt 4 tuần:** chỉ có R01 và một tài khoản quản trị được cấp R03, R04, R05; vì một người giữ cả ba nên chưa có duyệt chéo.
+
+## 2. Functional requirements
+
+Ưu tiên P0 (MVP), P1, P2 theo tài liệu 02. Chưa test nào được chạy.
+
+### 2.1. Điều hướng người dùng (NAV)
 
 | ID | Ưu tiên | Yêu cầu | Acceptance criteria |
 |---|---|---|---|
-| FR-01 | P0 | Tìm POI theo tên/tên khác/khoa. | Trả đúng POI hợp lệ, không có kết quả báo rõ. |
-| FR-02 | P0 | Hiển thị chi tiết POI/tầng/trạng thái. | Hiện đúng dữ liệu publish; đánh dấu điểm đóng. |
-| FR-03 | P0 | Bản đồ 2D, vị trí, đường đi. | POI, origin, tuyến cùng tọa độ và phiên bản. |
-| FR-04 | P0 | Xin quyền camera, lấy ảnh/frame; hỗ trợ upload ảnh. | Từ chối quyền vẫn dùng QR hoặc thủ công. |
-| FR-05 | P0 | Định vị mốc/tầng bằng Hybrid VPS. | Trả matched + mốc/tầng đã xác minh hoặc unknown/ambiguous, không tự gán 6-DoF từ similarity. |
-| FR-06 | P0 | Xử lý kết quả không chắc. | Quét thêm, xác nhận ứng viên hoặc fallback; không tự tính tuyến từ vị trí đoán. |
-| FR-07 | P0 | QR vị trí ở mốc/thang máy theo quyền bệnh viện. | Mã phải hợp lệ và thuộc map hiện hành; mã sai bị từ chối. |
-| FR-08 | P0 | Chọn mốc thủ công. | Origin được người dùng xác nhận, thuộc map hiện hành. |
-| FR-09 | P0 | Tính đường trên graph bằng A*. | Không có cạnh cấm/đóng, đường tới entry node hợp lệ; không có tuyến báo rõ. |
-| FR-10 | P0 | Chỉ dẫn theo chặng, độ dài, hướng rẽ. | Khoảng cách tính từ graph; khi không biết hướng dùng map/text. |
-| FR-11 | P1 | Camera overlay khi biết hướng tin cậy. | Mất hướng phải ẩn mũi tên; không tuyên bố AR neo sàn. |
-| FR-12 | P0 | Xác nhận từng chặng và đến nơi. | Chỉ tiến chặng sau xác nhận hoặc định vị hợp lệ. |
-| FR-13 | P0 | Tính lại tuyến từ origin mới. | Không dùng origin cũ hoặc ghép map version khác. |
-| FR-14 | P0 | Hỗ trợ/FAQ được bệnh viện duyệt. | Không có dữ liệu thì hướng dẫn hỏi nhân viên. |
-| FR-15 | P0 | Đăng nhập và phân quyền admin. | Guest không truy cập endpoint ghi hoặc file riêng. |
-| FR-16 | P0 | Quản lý POI, alias, trạng thái. | Thiếu dữ liệu, entry node sai version/tầng bị từ chối. |
-| FR-17 | P0 | Quản lý node/edge/đường bị hạn chế. | Edge sai đầu mút, sai version, chiều dài không hợp lệ bị từ chối. |
-| FR-18 | P0 | Nhập ảnh/video khảo sát, quyền và mốc. | Thiếu nguồn/quyền khảo sát không đưa vào tập publish. |
-| FR-19 | P0 | Xử lý frame, gắn tọa độ/hướng nếu đo, trích embedding và index. | Version/model/preprocess và nguồn media truy vết được; frame lỗi bị loại. |
-| FR-20 | P0 | Kiểm duyệt dữ liệu. | Ảnh nhạy cảm chưa xử lý không được publish. |
-| FR-21 | P0 | Validate/approve/publish map, graph, AI index đồng bộ. | Bản lỗi không thay bản đang hoạt động. |
-| FR-22 | P0 | Rollback phiên bản đã duyệt. | Map, graph, chỉ mục trở về cùng version; ghi audit. |
-| FR-23 | P0 | Audit quản trị. | Có actor, action, version, thời gian; không chứa ảnh query. |
-| FR-24 | P0 | Benchmark AI độc lập. | Báo mẫu số, coverage, FAR, nhầm tầng, p50/p95; không dùng frame gần trùng với ref. |
-| FR-25 | P0 | Thu browser geolocation nếu được cấp quyền, dùng làm ưu tiên khu vực. | Quyền denied/GPS kém/mâu thuẫn không khóa truy vấn; tìm toàn vùng hoặc yêu cầu thêm bằng chứng. |
-| FR-26 | P0 | Nhận nhiều frame, lọc mờ/thiếu sáng/trùng và tổng hợp bằng chứng. | Ảnh đơn vẫn được xử lý; không đủ frame thì báo quay lại; không lưu video query mặc định. |
-| FR-27 | P0 | Xác minh ứng viên khác tầng (OCR, local feature, nhiều frame, lịch sử nếu có). | Nếu T1/T3 còn mơ hồ, trả ambiguous; QR/thủ công xác nhận, không suy diễn tầng. |
-| FR-28 | P0* | Dựng 3D vùng mẫu và Spatial Map từ ảnh/video. | Có camera pose/landmark, mốc đo và báo sai số căn chỉnh; mesh hiển thị được. Không xuất metric pose nếu chưa căn chỉnh. |
-| FR-29 | P0* | Hiển thị mô hình 3D vùng mẫu; BIM tùy dữ liệu. | GLB và graph cùng hệ tọa độ; nếu tải lỗi vẫn dùng 2D. |
-| FR-30 | P1 | Ước lượng 6-DoF bằng 2D–3D + PnP-RANSAC. | Trả pose chỉ khi kiểm định đạt; lưu tọa độ camera mét, quy ước góc, floor và chất lượng; nếu fail chỉ trả mốc hoặc unknown. |
-| FR-31 | P1 | Tính tuyến đa tầng qua connector đã duyệt. | Tầng đổi qua thang/cầu thang hợp lệ; không có connector thì no route. |
-| FR-32 | P2 | Quản lý nhiều địa điểm (venue) trên cùng nền tảng. | Mỗi địa điểm có bản đồ, POI, dữ liệu AI và quyền riêng; không truy cập chéo dữ liệu. |
-| FR-33 | P0 đề xuất | Chạm thẻ NFC (kèm QR) để mở web với mã vị trí. Mở rộng FR-07; chờ mentor chọn phương án (D08). | Mã hợp lệ cho đúng mốc và tầng; máy không có NFC dùng QR; mã sai bị từ chối. |
+| NAV-01 | P0 | Tìm địa điểm: thành phố, địa chỉ, tòa nhà, phòng, POI. | Tìm theo tên, loại, tầng, mã phòng; không có kết quả thì báo rõ. |
+| NAV-02 | P1 | Dẫn đường ngoài trời. | Từ vị trí hiện tại đến đúng cổng vào. |
+| NAV-03 | P1 | Chuyển tiếp ngoài trời–trong nhà. | Không phải đổi ứng dụng hay web. |
+| NAV-04 | P0 | Dẫn đường qua nhiều tầng. | Đổi tầng chỉ qua connector đã duyệt. |
+| NAV-05 | P0 | Dẫn đến đúng cửa phòng. | Đích là cửa, không phải tâm phòng. |
+| NAV-06 | P1 | Vị trí trực tiếp: chấm xanh, hướng, độ tin cậy. | Độ tin cậy thấp thì vòng bất định rộng ra. |
+| NAV-07 | P0 | Tính lại đường khi đi sai hoặc lối đóng. | Tuyến mới dùng cùng map version. |
+| NAV-08 | P1 | Lộ trình dễ tiếp cận. | Chỉ dùng cạnh đã xác minh cho xe lăn. |
+| NAV-09 | P0 | Chỉ dẫn từng bước: chữ, giọng nói, hình. | Đúng khoảng cách và hướng rẽ theo graph. |
+| NAV-10 | P2 | Mũi tên AR trên camera. | Mất hướng thì ẩn mũi tên. |
+| NAV-11 | P1 | Dẫn đường ngoại tuyến. | Chạy được bằng bản đồ đã tải. |
+| NAV-12 | P2 | Hành trình nhiều điểm đến. | Đi đúng thứ tự người dùng chọn. |
+| NAV-13 | P0 | Tìm tiện ích trong nhà. | Nhà vệ sinh, thang máy, lối ra, quầy. |
+| NAV-14 | P1 | Chia sẻ điểm đến hoặc hành trình. | Mở link ra đúng đích. |
+| NAV-15 | P1 | Đa ngôn ngữ và đơn vị đo. | Đổi được mét/miles. |
 
-*P0* = hướng dựng 3D đã xác nhận, mức chi tiết và yêu cầu demo trong 4 tuần chờ mentor duyệt. Nếu chỉ có point cloud hoặc căn chỉnh chưa đạt, báo đúng giới hạn, dùng 2D cho chỉ dẫn; không tính 6-DoF tuyệt đối.
+### 2.2. Định vị trong nhà (POS)
 
-Ngoài phạm vi baseline pilot: AR neo sàn liên tục, native, lịch khám/HIS, tiện ích quanh bệnh viện, giọng nói. Tuyến xe lăn chỉ bật khi đường/connector được xác minh thực tế và mentor đưa vào phạm vi.
+| ID | Ưu tiên | Yêu cầu | Acceptance criteria |
+|---|---|---|---|
+| POS-01 | P1 | Kết hợp GNSS, Wi-Fi, BLE, UWB, camera, cảm biến. | Mỗi kết quả ghi nguồn. |
+| POS-02 | P1 | Nhận biết tầng. | Không chắc thì không tự đổi tầng. |
+| POS-03 | P1 | Nhận biết phòng hoặc khu. | Chỉ đủ tin ở mức hành lang thì không khẳng định phòng. |
+| POS-04 | P1 | Sensor fusion. | So được với từng nguồn đơn trên cùng tuyến. |
+| POS-05 | P1 | Map matching. | Không đặt vị trí xuyên tường. |
+| POS-06 | P0 | Quét QR (hoặc chạm NFC) tái định vị. | Mã hợp lệ cho đúng mốc và tầng; mã sai bị từ chối. |
+| POS-07 | P1 | Ước lượng độ tin cậy. | Trả sai số ước lượng kèm vị trí. |
+| POS-08 | P1 | Phát hiện mất tín hiệu, sai tầng. | Báo người dùng và đề nghị cách khôi phục. |
+| POS-09 | P0 | Positioning adapter độc lập nhà cung cấp. | Đổi provider không sửa navigation engine. |
+| POS-10 | P1 | Hiệu chuẩn, khảo sát từng địa điểm. | Lưu biên bản và phiên bản. |
 
-## 3. Non-functional requirements (NFR)
+### 2.3. Map Studio (MAP)
 
-Toàn bộ KPI là ngưỡng đề xuất, cần duyệt và đo.
+| ID | Ưu tiên | Yêu cầu | Acceptance criteria |
+|---|---|---|---|
+| MAP-01 | P0 | Nhập BIM/IFC. | Giữ file và metadata gốc. |
+| MAP-02 | P0 | Nhập CAD DWG/DXF. | Đúng đơn vị và tọa độ. |
+| MAP-03 | P0 | Nhập PDF, mặt bằng ảnh. | Căn tỷ lệ bằng mốc đo. |
+| MAP-04 | P1 | Quét bằng điện thoại. | Dùng để đối chiếu; người quản trị xác nhận. |
+| MAP-05 | P0 | Sửa bản đồ 2D/3D. | Vẽ, sửa, gắn nhãn. |
+| MAP-06 | P1 | Trích xuất phòng, cửa. | Có bước người kiểm. |
+| MAP-07 | P0 | Căn chỉnh tầng. | Cùng hệ tọa độ, đúng cao độ. |
+| MAP-08 | P0 | Tạo navigation graph. | Nút, cạnh, kết nối; tách khỏi hình học. |
+| MAP-09 | P0 | Kiểm tra topology. | Phát hiện cửa không nối, đường đứt. |
+| MAP-10 | P0 | Phiên bản bản đồ. | Sửa tạo bản mới, bản cũ giữ nguyên. |
+| MAP-11 | P0 | Kiểm duyệt, phê duyệt. | Chưa duyệt thì không phát hành. |
+| MAP-12 | P0 | Phát hành bản đồ. | Atomic, rollback được. |
+| MAP-13 | P1 | Dữ liệu ngoài tòa nhà. | Đường nội bộ, cổng, bãi xe. |
 
-| ID | Thuộc tính | Tiêu chí kiểm thử |
+### 2.4. Định tuyến (ROU)
+
+| ID | Ưu tiên | Yêu cầu | Acceptance criteria |
+|---|---|---|---|
+| ROU-01 | P0 | Tìm đường trên đồ thị có trọng số, đa tầng. | A*; Dijkstra khi không có heuristic phù hợp. |
+| ROU-02 | P0 | Đường một chiều, khu cấm, đóng tạm. | Không có tuyến qua cạnh bị cấm. |
+| ROU-03 | P0 | Chi phí theo thời gian, tiếp cận, rủi ro, quy tắc. | Không chỉ theo khoảng cách. |
+| ROU-04 | P1 | Đa tòa nhà, ngoài trời vào trong. | Hierarchical routing qua cổng chuyển tiếp. |
+| ROU-05 | P1 | Cập nhật theo trạng thái thang máy. | Thang hỏng thì đổi tuyến. |
+| ROU-06 | P0 | Ước tính quãng đường, thời gian. | Hiển thị trước khi đi. |
+
+### 2.5. Quản lý địa điểm (VEN)
+
+| ID | Ưu tiên | Yêu cầu |
 |---|---|---|
-| NFR-01 | An toàn tuyến | 0 tuyến qua cạnh cấm trong bộ test và walkthrough; no route rõ ràng. |
-| NFR-02 | Riêng tư | Không giữ ảnh/video query mặc định; kiểm tra log/file tạm sau xử lý, không gửi hình tới API công cộng. |
-| NFR-03 | Bảo mật | HTTPS, RBAC trên server, kiểm file/giới hạn request; truy cập trái quyền trả 401/403. |
-| NFR-04 | Độ trễ AI | P95 ≤5 giây end-to-end trên môi trường pilot; ≥50 query known độc lập, báo cold/warm và mạng/GPU. |
-| NFR-05 | Độ chính xác AI | ≥90% đúng mốc/tầng trên known accepted; coverage ≥80%; FAR unknown ≤5% (≥20 unknown), báo accuracy toàn tập, nhầm tầng đã accept và tỷ lệ từ chối. |
-| NFR-06 | Độ trễ routing | P95 ≤500 ms xử lý server, 100 request tuần tự trên graph pilot; báo số node/edge. |
-| NFR-07 | Mobile | Chrome Android, Safari iOS trên thiết bị thật; fallback khi thiếu camera/quyền/sensor. |
-| NFR-08 | Dễ sử dụng | Chữ rõ, nút chạm ~44 CSS px trở lên, không chỉ dựa vào màu. |
-| NFR-09 | Khôi phục | Backup/restore DB + bản map/index tương thích; mục tiêu ≤60 phút. |
-| NFR-10 | Chi phí | Không bắt buộc API inference trả phí; dùng GPU sẵn có khi phù hợp, ghi chi phí/cấu hình; CPU fallback benchmark riêng. |
-| NFR-11 | Bảo trì | Version dữ liệu, model, index và API; test regression trước publish; không ghi dữ liệu nhạy cảm. |
-| NFR-12 | Pose/3D (P1) | Đo sai số vị trí (m), góc (°), tỷ lệ pose hợp lệ trên mốc ground truth độc lập; đề xuất thử mục tiêu median ≤1,5 m và yaw ≤15°, chưa xác minh, mentor chốt. |
-| NFR-13 | Mở rộng | Thêm địa điểm mới bằng dữ liệu và cấu hình, không sửa mã lõi; kiểm bằng hai bộ dữ liệu giả lập. |
+| VEN-01 | P0 | Quản lý tenant, cơ sở, tòa nhà, tầng. |
+| VEN-02 | P0 | Quản lý POI, phòng, cửa, khu vực, tên gọi khác. |
+| VEN-03 | P0 | Phân quyền theo tổ chức, địa điểm, vai trò. |
+| VEN-04 | P0 | Lối đóng tạm. |
+| VEN-05 | P1 | Thương hiệu, giao diện theo khách hàng. |
+| VEN-06 | P1 | Tích hợp booking, CRM, CMMS, visitor management. |
+| VEN-07 | P1 | Giờ hoạt động. |
 
-Chỉ số AI: known accepted accuracy = số known nhận đúng / known được nhận; coverage = known được nhận / tổng known; known accuracy toàn tập = known nhận đúng / tổng known; FAR = unknown được nhận / tổng unknown; wrong-floor accepted rate = known được nhận sai tầng / tổng known được nhận. Nếu mẫu số 0: N/A. Similarity không phải xác suất.
+### 2.6. Developer Platform (DEV), Analytics (ANA), bảo mật (SEC), mở rộng (EXT)
 
-## 4. Use case diagram và luồng
+| ID | Ưu tiên | Yêu cầu |
+|---|---|---|
+| DEV-01 | P0 | Search, Routing, Map Data API theo quyền. |
+| DEV-02 | P1 | Maps và Navigation SDK: web, iOS, Android, React Native. |
+| DEV-03 | P1 | Positioning Adapter SDK, webhook. |
+| DEV-04 | P1 | API key, OAuth 2.0, quota. |
+| DEV-05 | P1 | Sandbox, tài liệu, code mẫu. |
+| DEV-06 | P2 | Billing, thu phí API. |
+| ANA-01 | P1 | Tỷ lệ đúng đích, đúng tầng, tuyến sai; sai số P50/P90/P95. |
+| ANA-02 | P1 | Heatmap, tìm kiếm thất bại, thời gian hoàn thành, mức sử dụng. |
+| ANA-03 | P2 | Phát hiện bản đồ lỗi, lỗi thời, vùng hay mất định vị. |
+| SEC-01 | P0 | Cách ly tenant, RBAC/ABAC. |
+| SEC-02 | P0 | Mã hóa khi truyền và lưu; quản lý secrets. |
+| SEC-03 | P0 | Audit log và lịch sử sửa bản đồ. |
+| SEC-04 | P0 | Phân loại bản đồ công khai, riêng tư, nhạy cảm. |
+| SEC-05 | P0 | Consent, tắt chia sẻ, xóa lịch sử vị trí. |
+| EXT-01 | P2 | AI tạo bản đồ từ BIM/CAD/PDF. |
+| EXT-02 | P2 | Tìm kiếm ngôn ngữ tự nhiên. |
+| EXT-03 | P2 | Dẫn đường theo ngữ cảnh. |
+| EXT-04 | P2 | Digital Twin. |
+| EXT-05 | P2 | Theo dõi tài sản trong nhà. |
+| EXT-06 | P2 | Lộ trình khẩn cấp đã được đơn vị vận hành xác minh. |
+| EXT-07 | P2 | Partner Marketplace. |
+
+## 3. Non-functional requirements
+
+Ngưỡng là đề xuất, chưa đo.
+
+| ID | Thuộc tính | Tiêu chí |
+|---|---|---|
+| NFR-01 | An toàn tuyến | 0 tuyến qua tường, cửa hạn chế, cạnh cấm. |
+| NFR-02 | Tìm đường | ≥ 99% có đường hợp lệ trên dữ liệu đã xác nhận. |
+| NFR-03 | Chỉ dẫn | ≥ 95% đúng bước rẽ. |
+| NFR-04 | Độ trễ | API tìm đường p95 ≤ 500 ms; tải tuyến trên thiết bị ≤ 2 giây. |
+| NFR-05 | Định vị | Đo theo từng môi trường; ≤ 1 m tại vùng có hạ tầng precision. |
+| NFR-06 | Riêng tư | Không lưu hành trình định danh và ảnh camera theo mặc định. |
+| NFR-07 | Bảo mật | OIDC/OAuth 2.0, token ngắn hạn, TLS, quét mã độc file tải lên, threat modeling. |
+| NFR-08 | Tương thích | Thử trên iPhone và nhiều mẫu Android, kể cả mất mạng. |
+| NFR-09 | Khả dụng | Giọng nói, chữ lớn, tương phản cao; không chỉ dựa vào màu. |
+| NFR-10 | Mở rộng | Thêm địa điểm bằng dữ liệu và cấu hình, không sửa mã lõi. |
+| NFR-11 | Truy vết | Version bản đồ, graph, model, API; kiểm hồi quy trước phát hành. |
+| NFR-12 | PWA | Thêm được vào màn hình chính trên iPhone (Safari) và Android (Chrome), mở toàn màn hình, có biểu tượng; không cài vẫn dùng đủ chức năng trong trình duyệt. |
+
+Nếu dùng nhận diện ảnh làm một provider VPS, giữ thêm ngưỡng từ bản v1.1: đúng ≥ 90% trên ảnh được chấp nhận, coverage ≥ 80%, chấp nhận nhầm ≤ 5%, P95 ≤ 5 giây.
+
+## 4. Use case
 
 ```mermaid
 flowchart LR
-  V([Visitor]) --> UC01([UC-01 Tìm đích])
+  V([Người dùng]) --> UC01([UC-01 Tìm đích])
   V --> UC02([UC-02 Xác định vị trí])
   V --> UC03([UC-03 Tính tuyến])
   V --> UC04([UC-04 Dẫn đường])
-  A([Admin]) --> UC05([UC-05 Sửa bản đồ])
-  S([Surveyor]) --> UC06([UC-06 Nhập và xử lý dữ liệu])
-  R([Reviewer]) --> UC06
-  R --> UC07([UC-07 Duyệt và phát hành])
-  A --> UC07
-  UC02 -. fallback .-> Q[QR hoặc chọn tay]
+  C([Map Creator]) --> UC05([UC-05 Dựng bản đồ])
+  F([Facility Manager]) --> UC06([UC-06 Cập nhật vận hành])
+  C --> UC07([UC-07 Duyệt và phát hành])
+  F --> UC07
+  O --> UC07
+  O([Venue Owner]) --> UC08([UC-08 Quản trị địa điểm và báo cáo])
+  D([Developer]) --> UC09([UC-09 Tích hợp API/SDK])
 ```
 
-Sơ đồ trên thể hiện quan hệ actor–use case (không phải UML có ký pháp include/extend đầy đủ).
-
-| UC | Actor | Tiền điều kiện | Luồng chính / ngoại lệ | Hậu điều kiện |
-|---|---|---|---|---|
-| UC-01 | Visitor | Catalog publish | Tìm → chọn đích; không thấy → đổi từ khóa/hỏi nhân viên. | POI được chọn. |
-| UC-02 | Visitor | Map + index publish; GPS/camera tùy quyền | GPS ưu tiên → frame → Top-K → verify/floor → xác nhận; nếu ambiguous/unknown/denied: QR/tay. | Origin hợp lệ hoặc chưa xác định. |
-| UC-03 | Visitor | Origin + POI cùng map | Lọc graph → A* → map/chặng; no route → hỏi nhân viên. | Tuyến hoặc lỗi rõ ràng. |
-| UC-04 | Visitor | Tuyến hợp lệ | Xem chỉ dẫn, xác nhận chặng, tới đích; mất hướng → 2D/text; đổi origin → reroute. | Đến nơi/dừng. |
-| UC-05 | Admin | Được xác thực | Sửa POI/graph → kiểm tra → draft. | Draft hợp lệ. |
-| UC-06 | Surveyor/Reviewer | Vùng/quyền khảo sát | Nhập media → lọc/duyệt → reconstruct, index, benchmark; sai quyền → cách ly/xóa. | Dữ liệu draft có nguồn gốc. |
-| UC-07 | Reviewer/Admin | Draft hợp lệ | Review → publish atomic → audit; lỗi → giữ bản cũ; rollback. | Bản active duy nhất/cơ sở tòa nhà. |
+| UC | Luồng chính / ngoại lệ |
+|---|---|
+| UC-01 | Tìm → chọn đích; không thấy → gợi ý từ khác. |
+| UC-02 | QR hoặc provider định vị → vị trí, tầng, độ tin cậy; thấp → hỏi xác nhận. |
+| UC-03 | Lọc cạnh theo quyền, giờ, tiếp cận → A*; không có đường → báo rõ. |
+| UC-04 | Chỉ dẫn từng bước; đi sai hoặc lối đóng → tính lại. |
+| UC-05 | Nhập dữ liệu → chuẩn hóa → trích xuất → tạo graph → kiểm topology. |
+| UC-06 | Đóng lối tạm → hiệu lực ngay, không tạo phiên bản mới. Sửa POI → bản nháp mới, qua UC-07. |
+| UC-07 | Kiểm tra → phê duyệt → phát hành; lỗi → giữ bản cũ. |
+| UC-08 | Quản lý người dùng, cấu hình, xem analytics. |
+| UC-09 | Lấy API key → thử sandbox → tích hợp. |
 
 ## 5. User stories (INVEST)
 
-Các story độc lập về giá trị, nhỏ để chia task, AC tham chiếu bảng FR; còn ước lượng và thương lượng sau khi biết data/thiết bị.
+| ID | UC | User story | Ưu tiên | AC | Dependency |
+|---|---|---|---|---|---|
+| US-01 | UC-01 | Là khách, tôi muốn tìm theo tên hoặc mã phòng để chọn đúng đích. | P0 | NAV-01,13 | Catalog |
+| US-02 | UC-02 | Là khách, tôi muốn quét QR để biết ngay mình ở đâu, tầng nào. | P0 | POS-06 | Mã được phép dán |
+| US-03 | UC-02 | Là khách, tôi muốn biết độ tin cậy của vị trí để không bị chỉ sai. | P1 | NAV-06, POS-07,08 | Provider |
+| US-04 | UC-03 | Là khách, tôi muốn đường qua nhiều tầng đến đúng cửa phòng. | P0 | NAV-04,05, ROU-01 | Graph |
+| US-05 | UC-03 | Là người dùng xe lăn, tôi muốn đường không bậc thang để tự đi được. | P1 | NAV-08, ROU-03 | Khảo sát thực địa |
+| US-06 | UC-04 | Là khách, tôi muốn được tính lại đường khi đi sai. | P0 | NAV-07,09 | Route |
+| US-07 | UC-05 | Là chuyên viên bản đồ, tôi muốn nhập BIM/CAD để không phải vẽ lại từ đầu. | P0 | MAP-01,02,08 | File nguồn |
+| US-08 | UC-06 | Là quản lý cơ sở, tôi muốn đóng một lối để không ai bị chỉ vào đó. | P0 | VEN-04, ROU-02 | Graph |
+| US-09 | UC-07 | Là người duyệt, tôi muốn duyệt bản mới trước khi phát hành. | P0 | MAP-09,11,12 | Validator |
+| US-10 | UC-08 | Là chủ địa điểm, tôi muốn phân quyền theo địa điểm để dữ liệu không lẫn nhau. | P0 | VEN-01,03, SEC-01 | Identity |
+| US-11 | UC-08 | Là chủ địa điểm, tôi muốn xem từ khóa tìm thất bại để bổ sung bản đồ. | P1 | ANA-02 | Sự kiện ẩn danh |
+| US-12 | UC-09 | Là nhà phát triển, tôi muốn gọi Routing API để gắn chỉ đường vào app của tôi. | P0 | DEV-01 | API key |
 
-| ID | User story | AC | Dependency |
-|---|---|---|---|
-| US-01 | Là khách, tôi muốn tìm khoa/phòng để chọn đích đúng. | FR-01,02,14 | Catalog |
-| US-02 | Là khách, tôi muốn quét môi trường để biết mình ở mốc/tầng nào. | FR-04,05,06,25,26,27 | Map/index |
-| US-03 | Là khách không dùng camera, tôi muốn xác nhận mốc từ QR hoặc map. | FR-07,08 | Anchor/QR |
-| US-04 | Là khách, tôi muốn xem đường được phép đi. | FR-03,09,10; FR-31 nếu đa tầng | Graph |
-| US-05 | Là khách, tôi muốn biết chặng tiếp theo và cập nhật khi đi sai. | FR-11(P1),12,13 | Route |
-| US-06 | Là admin, tôi muốn chỉnh POI và graph có phân quyền. | FR-15–17 | DB/RBAC |
-| US-07 | Là surveyor, tôi muốn nhập và xử lý media hợp lệ để xây dữ liệu. | FR-18–20,28 | Khảo sát |
-| US-08 | Là reviewer, tôi muốn publish/rollback bản đã duyệt. | FR-21–23 | Bundle |
-| US-09 | Là nhóm AI, tôi muốn so sánh phương pháp trên bộ test độc lập. | FR-24 | Dataset |
-| US-10 | Là khách, tôi muốn xem 3D vùng mẫu để hình dung đường đi. | FR-29 | 3D assets |
-| US-11 | Là khách, tôi muốn có pose chính xác hơn khi đủ dữ liệu. | FR-30(P1) | Spatial map + intrinsics |
-| US-12 | Là bệnh nhân, tôi muốn chạm thẻ NFC hoặc quét QR để hệ thống biết ngay tầng tôi đang đứng. | FR-07,33 | Thẻ được phép dán |
-| US-13 | Là quản trị viên, tôi muốn thêm một địa điểm mới để dùng nền tảng cho nơi khác. | FR-32(P2) | Venue |
+### 5.1. Phạm vi đợt 4 tuần (2–3 người)
+
+Ưu tiên P0 trong mục 2 là mức MVP của sản phẩm. Đợt 4 tuần chỉ làm phần sau, ở quy mô một khu, 2 tầng, 10–20 điểm đến, một tenant.
+
+| Nhóm | Làm trong 4 tuần | P0 để sau |
+|---|---|---|
+| NAV | 01, 04, 05, 07, 09 (chữ và hình), 13 | Giọng nói của NAV-09 |
+| POS | 06 (QR), 09 (interface, một provider QR/chọn tay) | — |
+| MAP | 03, 05 (2D), 07, 08, 09, 10, 12 | 01, 02, 3D của MAP-05, quy trình duyệt nhiều người của MAP-11 |
+| ROU | 01, 02, 06 | 03 (chỉ tính theo thời gian, khoảng cách) |
+| VEN | 02, 04, đăng nhập quản trị | 01, 03 đầy đủ |
+| DEV | API nội bộ cho web | API cho bên thứ ba (DEV-01) |
+| SEC | 02 (HTTPS, secrets), 05 | 01, 03, 04 đầy đủ |
+
+**PWA (NFR-12):** làm trong đợt này, gồm web app manifest, biểu tượng và chế độ mở toàn màn hình. Link từ mã QR mở trong trình duyệt, không mở bản đã thêm vào màn hình chính, nên mọi luồng phải chạy được trong trình duyệt. Dẫn đường ngoại tuyến (NAV-11) chưa làm.
+
+**Tính lại đường (NAV-07) trong đợt này:** chỉ định vị bằng QR hoặc chọn tay nên không tự phát hiện đi sai. Đường được tính lại khi người dùng quét mã khác, chọn lại vị trí, hoặc khi có lối đóng. Tự phát hiện đi sai làm cùng định vị liên tục ở đợt sau.
+
+User story trong đợt: US-01, 02, 04, 06, 08 và US-09 ở mức tối thiểu.
 
 ## 6. Business rules
 
 | ID | Quy tắc |
 |---|---|
-| BR-01 | Chỉ tuyến công cộng đã xác minh; không tự cấp quyền vào khu hạn chế. |
-| BR-02 | Cạnh đóng/cấm phải loại trước tính đường; không có tuyến không bịa. |
-| BR-03 | Không chắc tầng/vị trí/hướng thì hỏi lại hoặc fallback; GPS chỉ ưu tiên; không giả pose. |
-| BR-04 | Origin, floor, POI, node/edge, map, dataset, index phải tương thích version và hệ tọa độ. |
-| BR-05 | Khảo sát đúng khu vực/quyền; không quay bệnh nhân/hồ sơ; không lưu query mặc định. |
-| BR-06 | Admin/Reviewer phân quyền, audit; chỉ publish dữ liệu được duyệt. |
-| BR-07 | Không tuyên bố tuyến xe lăn phù hợp khi chưa kiểm tra. |
-| BR-08 | Không thay hướng dẫn cấp cứu/thoát hiểm, ưu tiên biển báo/nhân viên. |
-| BR-09 | Tách reference/validation/test theo phiên khảo sát; không chỉnh ngưỡng trên test cuối. |
-| BR-10 | Guest không cần đăng nhập; chỉ thông tin hỗ trợ đã xác minh. |
-| BR-11 | Không tự suy ra tầng bằng GPS hoặc so sánh global vector; không dùng độ tương đồng như xác suất. |
-| BR-12 | 3D metric phải căn chỉnh và kiểm tra mốc đo; version lỗi không publish. |
-| BR-13 | Dữ liệu, quyền và phiên bản của mỗi địa điểm tách riêng. |
+| BR-01 | Không hướng dẫn xuyên tường hoặc qua cửa bị hạn chế. |
+| BR-02 | Không chắc vị trí, tầng thì hiện vùng bất định và hỏi lại; không giả chấm xanh. |
+| BR-03 | Chỉ dùng bản đồ đã phê duyệt; bản phát hành là bất biến. Lối đóng tạm là dữ liệu vận hành nằm ngoài phiên bản, có hiệu lực ngay và được ghi audit. |
+| BR-04 | AI không tự quyết tuyến chưa được xác nhận. |
+| BR-05 | Không quảng cáo là hệ thống an toàn sinh mạng hoặc thay chỉ dẫn thoát hiểm. |
+| BR-06 | Khảo sát đúng khu vực được phép; ở bệnh viện không quay bệnh nhân, hồ sơ. |
+| BR-07 | Tuân thủ điều khoản của nhà cung cấp bản đồ, không lưu dữ liệu trái phép. |
+| BR-08 | Dữ liệu, quyền, phiên bản mỗi tenant tách riêng. |
+| BR-09 | Công bố rõ địa điểm nào đã xác minh, hỗ trợ định vị indoor hay không. |
 
-## 7. Requirement Traceability Matrix (RTM)
+## 7. Traceability
 
-TC-xx ứng với từng FR-xx; TN-xx ứng với NFR-xx; tham chiếu AC ở mục 2–3. Trạng thái tất cả: Not run. Module tương ứng trong tài liệu 04.
-
-| FR / TC | Stakeholder / BR | Use case / story | Module |
+| Yêu cầu | Stakeholder | UC / US | Module (tài liệu 04) |
 |---|---|---|---|
-| 01,02,14 | B01/B02/B03; BR-10 | UC-01/US-01 | Catalog |
-| 04–06,25–27 | B01/B03; BR-03/05/11 | UC-02/US-02 | Localization |
-| 07,08 | B02; BR-03/04 | UC-02/US-03 | Localization/Map |
-| 03,09,10,31 | B01/B02; BR-01/02/04/07 | UC-03/US-04 | Map/Routing |
-| 11–13 | B01; BR-03/04/08 | UC-04/US-05 | Navigation/Routing |
-| 15–17 | B04; BR-01/04/06 | UC-05/US-06 | Admin/Routing |
-| 18–20,28 | B04/B05; BR-05/09/12 | UC-06/US-07 | Survey & AI worker |
-| 21–23 | B04; BR-04/06/12 | UC-07/US-08 | Admin/Release |
-| 24 | B05; BR-09 | UC-06/US-09 | Benchmark |
-| 29 | B01/B05; BR-04/12 | UC-03/US-10 | Map/3D |
-| 30 | B01/B05; BR-03/11/12 | UC-02/US-11 | Pose Estimation |
-| 32 | B04/B05; BR-13 | UC-05/US-13 | Admin/Catalog |
-| 33 | B01/B02; BR-03/04 | UC-02/US-12 | Localization/Map |
-
-| NFR / TN | FR liên quan | BR |
-|---|---|---|
-| 01 | 09–11,31 | 01,02,03,07,08 |
-| 02 | 04,18,20,23,25,26 | 05 |
-| 03 | 15–23 | 06 |
-| 04–05 | 05,06,24–27 | 03,09,11 |
-| 06 | 09,13,31 | 02 |
-| 07–08 | 01,03,04,07,08,10,11,29 | 03,07,10 |
-| 09 | 21,22 | 04,06 |
-| 10–11 | 19,21–24,28 | 04,05,06 |
-| 12 | 28–30 | 03,12 |
-| 13 | 32 | 13 |
+| NAV | B01 | UC-01,03,04 / US-01,04,05,06 | Consumer Navigation |
+| POS | B01 | UC-02 / US-02,03 | Positioning Gateway |
+| MAP | B02 | UC-05,07 / US-07,09 | Map Studio, Spatial Pipeline, Map Registry |
+| ROU | B01 | UC-03 / US-04,05,08 | Navigation Engine |
+| VEN | B03 | UC-06,08 / US-08,10 | Venue Management |
+| DEV | B04 | UC-09 / US-12 | API Gateway, SDK |
+| ANA | B03 | UC-08 / US-11 | Observability & Analytics |
+| SEC | B03, B05 | UC-07,08 / US-10 | Identity, Policy, Audit |
+| EXT | B03 | Chưa có story | Đợt P2 |
 
 ## 8. Validation và quyết định cần duyệt
-Gate R0: D01–D08 (tài liệu 02) xác nhận. Sau khi baseline được duyệt: G1 khảo sát mẫu, HTTPS, benchmark; G2 map/graph/QR; G3 tích hợp; G4 test độc lập, kiểm privacy, xác minh tuyến thực địa. Test mơ hồ T1/T3, camera/GPS denied, ảnh ngoài vùng, mờ, che, graph đứt, cạnh cấm, quyền admin, version drift và rollback. Không mở pilot công khai nếu còn lỗi an toàn.
+Cần xác nhận D01–D06 (tài liệu 02). POC định vị phải chứng minh: đúng tầng sau thang máy/cầu thang; đến đúng cửa phòng; sai số và tỷ lệ đúng tầng/phòng; chạy trên iPhone và Android khi mất mạng; thời gian phục hồi khi mất vị trí.
 
-Change control: CR-ID, lý do, FR/NFR/DB/API/test ảnh hưởng, chi phí/rủi ro, reviewer, quyết định. Giữ lịch sử bản cũ. Mentor và bệnh viện duyệt, nhóm xác nhận trách nhiệm.
-
-**Phê duyệt:** Mentor __________ · Đại diện bệnh viện __________ · Nhóm __________ · Ngày __________
+**Phê duyệt:** Mentor __________ · Đại diện địa điểm __________ · Nhóm __________ · Ngày __________

@@ -1,6 +1,8 @@
 <!-- md-style -->
 # Chỉ đường trong bệnh viện ở Trung Quốc
 
+> **Cập nhật 30/12/2026:** dự án chuyển sang nền tảng 3D trong nhà và ngoài trời cho nhiều loại địa điểm, có app iOS/Android (xem [Brief](../project-design/02_Project_Brief.md)). Dữ liệu khảo sát giữ nguyên; các đề xuất viết theo phạm vi web cũ.
+
 > Tra cứu ngày 24/12/2026 trên web công khai, hai đợt. Chưa tìm được số đo độc lập nào về độ chính xác.
 
 ## 1. Kết luận cho MediNav

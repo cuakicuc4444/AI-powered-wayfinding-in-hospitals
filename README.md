@@ -1,148 +1,101 @@
-# MediNav AI
+# Universal 3D Indoor–Outdoor Navigation Platform
 
-**AI-powered Indoor Navigation for Hospitals**
+*(Tên dự án trước đây: MediNav AI)*
 
-MediNav AI là hệ thống chỉ đường trong bệnh viện trên nền tảng mobile-first web, kết hợp định vị dựa trên hình ảnh (Visual Localization), GPS, mô hình không gian 3D và thuật toán tìm đường.
+Nền tảng điều hướng giúp người dùng đi từ ngoài đường đến đúng tòa nhà, đúng tầng, đúng cửa phòng, kể cả ở nơi chưa từng đến. Địa điểm được hỗ trợ gồm bệnh viện, sân bay, trung tâm thương mại, trường đại học, nhà máy và khuôn viên. Bệnh viện là một loại địa điểm, không còn là phạm vi duy nhất.
 
-Dự án hướng đến việc giúp bệnh nhân, người nhà, khách, nhân viên và thực tập sinh tìm đúng khoa, phòng hoặc khu vực chức năng mà không cần cài đặt ứng dụng.
+> Trạng thái: đang nghiên cứu và thiết kế, chờ duyệt. Đã có Proof of Concept nhận diện địa điểm bằng ảnh; chưa có sản phẩm chỉ đường chạy thực tế.
 
-> Trạng thái: đang nghiên cứu và thiết kế hệ thống, chờ duyệt kiến trúc. Đã có Proof of Concept nhận diện địa điểm; chưa hoàn thành sản phẩm chỉ đường thực tế.
+**Nguồn gốc của bộ tài liệu:** [sơ đồ tính năng](docs/images/medinav-ai-mindmap.jpg) và tài liệu "Giải pháp BIM GPS Asset" (28/12/2026, nội dung do ChatGPT soạn). Số liệu giá, độ chính xác và khả năng của nhà cung cấp trong đó **chưa được kiểm chứng**.
 
-## 1. Mục tiêu
+## 1. Bốn năng lực cốt lõi
 
-- Hỗ trợ tìm kiếm khoa, phòng và các điểm đến trong bệnh viện.
-- Xác định khu vực, tầng và vị trí của người dùng từ camera kết hợp thông tin GPS.
-- Xây dựng bản đồ 2D/3D từ ảnh và video khảo sát; bổ sung BIM nếu có.
-- Tính toán tuyến đường hợp lệ và cung cấp chỉ dẫn trực quan.
-- Quản trị bản đồ, điểm đến, tuyến đường và dữ liệu định vị.
-- Tối ưu chi phí triển khai, bảo mật dữ liệu và khả năng sử dụng trên điện thoại.
-
-## 2. Core features
-
-| Chức năng | Mô tả |
+| Năng lực | Nội dung |
 |---|---|
-| Destination Search | Tìm khoa, phòng và tiện ích. |
-| AI Visual Localization | Nhận diện vị trí thông qua ảnh/video và GPS hỗ trợ. |
-| 3D Mapping | Tái tạo không gian từ dữ liệu khảo sát và hiển thị bản đồ. |
-| Floor Detection | Xác minh tầng từ đặc trưng hình ảnh, OCR hoặc QR. |
-| Indoor Routing | Tìm đường bằng A* trên graph đã được bệnh viện xác nhận. |
-| Camera Navigation | Chỉ dẫn trên camera khi có đủ thông tin về hướng. |
-| Admin Portal | Quản lý điểm đến, dữ liệu khảo sát, bản đồ và phiên bản. |
-| Multi-venue Platform | Quản lý nhiều địa điểm, dữ liệu tách riêng. Giai đoạn 1 là bệnh viện. |
-| Tap/Scan Positioning | Chạm thẻ NFC hoặc quét QR để mở web kèm mã vị trí và tầng. |
+| Map Anywhere | Tạo, nhập, cập nhật và quản lý bản đồ tòa nhà. |
+| Locate Anywhere | Xác định vị trí, tầng và mức độ tin cậy. |
+| Navigate Anywhere | Tính lộ trình ngoài trời, trong nhà và xuyên tầng. |
+| Platform Anywhere | SDK, API cho chủ địa điểm, doanh nghiệp và đối tác. |
 
-Các chức năng trên là phạm vi thiết kế, không phải danh sách tính năng đã hoàn thành.
+## 2. Nhóm tính năng
 
-### Phương án xác định tầng (chờ mentor chọn)
-
-| Phương án | Chạy trên web | Ghi chú |
+| # | Nhóm | Ví dụ |
 |---|---|---|
-| A. Thẻ NFC kèm QR (đề xuất) | Có, điện thoại tự mở link | Rẻ, phải được phép dán thẻ. |
-| B. Bluetooth beacon | Không trên iPhone | Tốn thiết bị, phải thay pin, cần app. |
-| C. Wi-Fi | Trình duyệt không đọc được tín hiệu | Cần kết nối hệ thống mạng của địa điểm. |
+| 1 | Điều hướng người dùng | Tìm địa điểm, dẫn đường liền mạch, từng bước, AR, ngoại tuyến, quyền riêng tư |
+| 2 | Định vị trong nhà | Kết hợp nhiều nguồn, nhận biết tầng và phòng, quét QR, độ tin cậy |
+| 3 | Map Studio | Nhập BIM, CAD, PDF, dữ liệu quét; dựng, kiểm duyệt, phát hành bản đồ |
+| 4 | Định tuyến | Đa tầng, đa tòa nhà, hạn chế và đóng tạm, chi phí tuyến |
+| 5 | Quản lý địa điểm | Tenant, tòa nhà, POI, phân quyền, tích hợp |
+| 6 | Năng lực mở rộng | AI tạo bản đồ, Digital Twin, theo dõi tài sản, lộ trình khẩn cấp |
+| 7 | Analytics | Đúng đích, đúng tầng, sai số P50/P90/P95, heatmap |
+| 8 | Developer Platform | API, SDK, webhook, quota, billing, sandbox |
 
-Dự phòng cho mọi phương án: nhận diện ảnh, đọc biển số (OCR) và người dùng chọn tầng.
+Đây là phạm vi thiết kế, không phải tính năng đã hoàn thành. Chi tiết và mức ưu tiên: [Requirement Engineering](docs/project-design/03_Requirement_Engineering.md).
 
-## 3. System overview
+## 3. Tổng quan hệ thống
 
 ```mermaid
-flowchart LR
-    A[Mobile Web] --> B[FastAPI]
-    B --> C[AI Localization Worker]
-    B --> D[Routing Engine]
-    B --> E[(PostgreSQL)]
-    C --> F[(FAISS Index)]
-    C --> G[Spatial Map]
-    D --> E
-    H[Survey Data Pipeline] --> F
-    H --> G
+flowchart TD
+    C[App iOS/Android, Web, Map Studio, Partner API] --> G[API Gateway và Identity]
+    G --> M[Map Platform]
+    G --> N[Navigation Engine]
+    G --> P[Positioning Gateway]
+    G --> V[Venue và POI]
+    M & N & P & V --> D[(PostgreSQL + PostGIS)]
+    M --> Q[Queue và Workers]
+    Q --> S[(Object Storage + CDN)]
+    P --> X[GNSS, BLE, Wi-Fi, UWB, VPS]
 ```
 
-### Visual Localization
+## 4. Công nghệ đề xuất
 
-Dữ liệu khảo sát được xử lý trước để tạo ảnh tham chiếu, vector đặc trưng và bản đồ không gian. Khi người dùng quét camera:
-
-1. GPS hỗ trợ giới hạn vùng tìm kiếm, không quyết định tầng.
-2. OpenCV lọc ảnh/khung hình kém chất lượng.
-3. MegaLoc trích xuất vector 8448 chiều.
-4. FAISS tìm các ứng viên tương đồng.
-5. SuperPoint + LightGlue và RANSAC xác minh đặc trưng hình học; OCR hỗ trợ phân biệt tầng.
-6. Trả vị trí mốc/tầng đã xác minh. Nếu có dữ liệu 2D–3D và thông số camera phù hợp, thử PnP-RANSAC để ước lượng pose 6-DoF.
-7. Routing Engine tính đường đến đích. Nếu không đủ thông tin, hệ thống yêu cầu quét thêm hoặc sử dụng QR/chọn mốc thủ công.
-
-## 4. Technology stack
-
-| Thành phần | Công nghệ ưu tiên |
+| Thành phần | Công nghệ |
 |---|---|
-| Frontend | React, TypeScript, Three.js |
-| Backend | Python, FastAPI |
-| Database | PostgreSQL |
-| Image Processing | OpenCV, FFmpeg |
-| Image Retrieval | MegaLoc, FAISS |
-| Local Feature Matching | SuperPoint, LightGlue, RANSAC |
-| Floor Recognition | PaddleOCR, QR Code |
-| Spatial Reconstruction | COLMAP, BIM (optional) |
-| Pose Estimation | PnP-RANSAC |
-| Routing | A* |
-| Infrastructure | Docker, Git, CI, HTTPS |
+| Backend | .NET 10, ASP.NET Core, OpenAPI; modular monolith và worker riêng |
+| Dữ liệu | PostgreSQL + PostGIS, Redis, Object Storage + CDN |
+| Xử lý BIM | Python, IfcOpenShell |
+| Web | React, TypeScript (Map Studio) |
+| Bản đồ | MapLibre GL JS; CesiumJS khi cần 3D quy mô lớn; Google Maps qua adapter |
+| Mobile | React Native, kèm Swift/Kotlin cho BLE, cảm biến, AR |
+| Định vị | QR/NFC, IndoorAtlas (thử trước), BLE, UWB, VPS |
+| Hạ tầng | Azure (Container Apps hoặc AKS), Azure Monitor |
 
-Các công nghệ là lựa chọn thiết kế ưu tiên, cần xác nhận tính tương thích, giấy phép và benchmark trên dữ liệu bệnh viện trước khi chốt triển khai.
+Cần xác nhận giấy phép, giá, và yêu cầu nơi đặt dữ liệu của từng địa điểm trước khi chốt.
 
-## 5. Project scope
-
-- Nền tảng: mobile-first web.
-- Nhân lực: 2–3 thành viên.
-- Thời gian dự kiến: 4 tuần.
-- Phạm vi mục tiêu: một tòa nhà hoặc một bệnh viện, khoảng 100–150 điểm đến.
-- Pilot đề xuất: một tầng/khu với 10–20 điểm đến và mô hình 3D vùng mẫu.
-- Định vị 6-DoF, đa tầng và AR liên tục được triển khai theo kết quả kiểm chứng và phạm vi mentor duyệt.
-- Lộ trình mở rộng: bệnh viện trước, sau đó trung tâm thương mại, sân bay, trường học.
-- Rủi ro chính: các tầng trông giống nhau; quyền quay tại bệnh viện; hành lang tối, chói hoặc có kính.
-
-## 6. Documentation
-
-Bộ tài liệu thiết kế được tổ chức dự kiến như sau:
+## 5. Tài liệu
 
 ```text
-MediNav-AI/
-├── README.md
-└── docs/
-    └── 01-project-design/
-        ├── 01-master-mindmap.pdf
-        ├── 02-project-brief.md
-        ├── 03-requirement-engineering.md
-        ├── 04-system-architecture.md
-        ├── 05-database-design.md
-        └── appendix/
-            └── ai-research-and-benchmark.md
+docs/
+├── images/medinav-ai-mindmap.jpg      Sơ đồ tính năng (bản gốc)
+├── project-design/
+│   ├── 02_Project_Brief.md
+│   ├── 03_Requirement_Engineering.md
+│   ├── 04_System_Architecture.md
+│   ├── 05_Database_Design.md
+│   ├── 06_Information_Architecture.md
+│   └── Appendix/AI_Research_and_Benchmark.md
+└── research/                          Nghiên cứu nền và đối thủ
 ```
 
-Các thư mục mã nguồn, hướng dẫn cài đặt, API và migration sẽ được bổ sung sau khi chốt thiết kế.
+`01_Master_Mindmap.pdf` là mindmap cũ (phạm vi bệnh viện), giữ để tham khảo. `MediNav_AI_Mentor_Pack/` là bản sao của `docs/project-design/`.
 
-## 7. Development roadmap
+## 6. Lộ trình
 
-- [x] Master Mindmap và Project Brief (bản dự thảo).
-- [x] Requirement Engineering và SRS (bản dự thảo).
-- [x] Visual Localization Proof of Concept trên CPU/GPU.
-- [x] System Architecture và Database Design (bản dự thảo).
-- [ ] Mentor review và chốt phạm vi.
-- [ ] Khảo sát và xử lý dữ liệu bệnh viện.
-- [ ] Kiểm chứng 3D reconstruction và pose estimation.
-- [ ] API, UI/UX và triển khai hệ thống.
-- [ ] Tích hợp, kiểm thử thực địa và bàn giao.
+**Nguồn lực:** 2–3 người, 4 tuần. Phạm vi: một khu, 2 tầng, 10–20 điểm đến, mobile web dạng PWA cho iOS và Android.
 
-## 8. Privacy & safety
+- [x] Nghiên cứu đối thủ, định vị, xác định tầng.
+- [x] Proof of Concept nhận diện địa điểm bằng ảnh trên CPU/GPU.
+- [x] Bản dự thảo tài liệu thiết kế.
+- [ ] Tuần 1: chốt phạm vi, địa điểm, data model, khung API và web.
+- [ ] Tuần 2: bản đồ, POI, navigation graph.
+- [ ] Tuần 3: tìm kiếm, định tuyến, chỉ dẫn, QR.
+- [ ] Tuần 4: kiểm thử thực địa, demo, bàn giao.
 
-- Chỉ thu thập dữ liệu tại khu vực được bệnh viện cho phép.
-- Không lưu ảnh/video camera người dùng theo mặc định.
-- Chỉ sử dụng dữ liệu và tuyến đường được kiểm duyệt.
-- Không tự đưa ra vị trí hoặc hướng dẫn khi độ tin cậy không đủ.
-- Không sử dụng MediNav AI thay thế hướng dẫn cấp cứu hoặc thoát hiểm.
+Các phần còn lại (app native, BIM/CAD, SDK định vị, 3D/AR, nền tảng nhiều địa điểm) làm sau đợt này, chưa lên lịch.
 
-## 9. Team
+## 7. Quyền riêng tư và an toàn
 
-MediNav AI Development Team — AI/Data Engineering, Backend/DevOps và Frontend.
-
----
-
-**MediNav AI** — Indoor navigation made simpler.
+- Người dùng đồng ý trước khi dùng vị trí; tắt chia sẻ và xóa lịch sử được.
+- Không lưu lịch sử hành trình định danh và ảnh camera theo mặc định.
+- Độ tin cậy thấp thì hiện vùng bất định, hỏi lại hoặc yêu cầu quét QR.
+- Không thay thế chỉ dẫn thoát hiểm hoặc cấp cứu đã được phê duyệt.

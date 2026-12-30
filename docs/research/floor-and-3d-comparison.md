@@ -1,6 +1,8 @@
 <!-- md-style -->
 # Xác định tầng và dựng 3D: đối thủ làm gì, MediNav nên làm gì
 
+> **Cập nhật 30/12/2026:** dự án chuyển sang nền tảng 3D trong nhà và ngoài trời cho nhiều loại địa điểm, có app iOS/Android (xem [Brief](../project-design/02_Project_Brief.md)). Ràng buộc "chỉ web" không còn áp dụng. Hướng mới lấy BIM/CAD làm nguồn chính, quét điện thoại để đối chiếu, và thử SDK định vị trước.
+
 > Đề xuất: tự quay bằng điện thoại, dựng mỗi tầng một bản đồ 3D, và để tầng đến từ mã QR hoặc lời khách trước, từ ảnh sau.
 
 Tra cứu ngày 25/12/2026. Chưa chạy thử. Số liệu và mô tả của nhà cung cấp chưa được kiểm chứng.

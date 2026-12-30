@@ -1,5 +1,7 @@
 # Nghiên cứu cho MediNav AI
 
+> **Cập nhật 30/12/2026:** dự án chuyển sang nền tảng 3D trong nhà và ngoài trời cho nhiều loại địa điểm, có app iOS/Android (xem [Brief](../project-design/02_Project_Brief.md)). Nghiên cứu cũ thực hiện cho phạm vi bệnh viện, chỉ web.
+
 Tra cứu từ nguồn công khai, chưa chạy thử trên dữ liệu thật. Đọc theo thứ tự:
 
 | File | Nội dung |

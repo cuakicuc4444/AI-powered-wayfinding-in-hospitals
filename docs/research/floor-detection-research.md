@@ -1,6 +1,8 @@
 <!-- md-style -->
 # Xác định tầng của người dùng
 
+> **Cập nhật 30/12/2026:** dự án chuyển sang nền tảng 3D trong nhà và ngoài trời cho nhiều loại địa điểm, có app iOS/Android (xem [Brief](../project-design/02_Project_Brief.md)). Giới hạn cảm biến bên dưới là của **trình duyệt**. App native đọc được thêm (áp suất; BLE), nên bảng ưu tiên nguồn tầng cần xét lại. QR và xác nhận của người dùng vẫn giữ.
+
 > Trên web không có cảm biến nào cho biết tầng, nên tầng phải đến từ mã QR, từ ảnh, hoặc từ chính khách.
 
 Tra cứu ngày 25/12/2026.

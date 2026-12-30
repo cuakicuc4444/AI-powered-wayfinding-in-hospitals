@@ -1,62 +1,84 @@
-# MediNav AI — Project Brief v1.1
-**Ngày:** 25/12/2026 · **Trạng thái:** Đề xuất review (chưa khóa baseline)  
-**Đối tượng đọc:** Mentor, nhóm phát triển và đầu mối bệnh viện
+# Universal 3D Indoor–Outdoor Navigation — Project Brief v2.0
+**Ngày:** 30/12/2026 · **Trạng thái:** Đề xuất review (chưa khóa baseline)  
+**Đối tượng đọc:** Mentor, nhóm phát triển, đầu mối địa điểm pilot  
+**Nguồn:** sơ đồ tính năng và tài liệu "Giải pháp BIM GPS Asset" (ChatGPT soạn, số liệu chưa kiểm chứng).
 
 ## 1. Vấn đề
-Bệnh viện có nhiều tầng, hành lang và phòng chức năng. Khách, bệnh nhân và nhân viên mới thường mất thời gian tìm khoa/phòng hoặc hỏi đường. GPS trong nhà không đủ tin cậy để xác định vị trí cụ thể và tầng. Mục tiêu dự án là cung cấp chỉ dẫn dễ sử dụng trên điện thoại, giảm thời gian tìm đường và số lần hỏi nhân viên.
+Người đến một nơi mới (bệnh viện, sân bay, trung tâm thương mại, trường học, nhà máy) khó tìm đúng tầng, đúng phòng. GPS không đáng tin cậy trong nhà. Bản đồ ngoài trời phổ biến thiếu dữ liệu đường đi chi tiết bên trong phần lớn tòa nhà.
 
 ## 2. Giải pháp
-MediNav AI là mobile-first web, không yêu cầu cài ứng dụng. Người dùng quét QR mở web, tìm điểm đến, cấp quyền vị trí/camera (tùy chọn) và quét môi trường xung quanh. Hệ thống kết hợp GPS làm thông tin khu vực ưu tiên, AI nhận diện hình ảnh, xác minh đặc trưng hình học và bản đồ không gian để tìm vị trí. Sau đó A* tính đường trên graph được bệnh viện duyệt; web hiển thị bản đồ và chỉ dẫn theo chặng. Khi AI không chắc, người dùng quét lại, quét QR vị trí hoặc chọn mốc thủ công.
+Một nền tảng dẫn đường liền mạch từ ngoài đường đến đúng cửa phòng. Người dùng tìm đích, hệ thống biết họ đang ở đâu, chọn lối đi được và tính lại khi đi sai. Chủ địa điểm dùng Map Studio để biến BIM, CAD, PDF hoặc dữ liệu quét thành bản đồ điều hướng đã kiểm duyệt.
 
-Định hướng dài hạn là nền tảng chỉ đường trong nhà: giai đoạn 1 cho bệnh viện, sau đó trung tâm thương mại, sân bay, trường học.
+Ba quyết định kiến trúc:
+1. Không tự xây bản đồ ngoài trời; dùng nhà cung cấp qua adapter. Tự sở hữu mô hình dữ liệu indoor, công cụ tạo bản đồ và định tuyến.
+2. Không phụ thuộc một công nghệ định vị.
+3. Mô hình 3D không phải dữ liệu điều hướng; đường đi nằm ở navigation graph.
 
 ## 3. Đối tượng và phạm vi
 
-| Hạng mục | Định hướng |
+| ID | Persona | Role | Mục tiêu |
+|---|---|---|---|
+| PER-01 | Khách đến địa điểm (gồm bệnh nhân, người nhà) | R01 | Đến đúng phòng, quầy mà không phải hỏi đường. |
+| PER-02 | Nhân viên | R02 | Tìm phòng họp, tiện ích, khu vực được phép vào. |
+| PER-03 | Người cần lộ trình dễ tiếp cận | R01 hoặc R02 | Đường không bậc thang, chỉ dẫn bằng giọng nói, chữ lớn. |
+| PER-04 | Quản lý cơ sở vật chất | R04 | Giữ bản đồ đúng hiện trạng. |
+| PER-05 | Chuyên viên tạo bản đồ (BIM/GIS) | R03 | Chuyển dữ liệu thành bản đồ điều hướng. |
+| PER-06 | Chủ địa điểm, quản trị tổ chức | R05 | Triển khai và quản lý nhiều địa điểm. |
+| PER-07 | Nhà phát triển, đơn vị tích hợp | R07 | Gắn bản đồ, điều hướng vào ứng dụng sẵn có. |
+| PER-08 | Người vận hành nền tảng | R06 | Giữ nền tảng chạy ổn định, quản lý tenant. |
+
+Danh sách role và quyền: tài liệu 03, mục 1.1. Persona mô tả nhu cầu; role quyết định quyền. Người cần lộ trình tiếp cận không phải role riêng.
+
+Thứ tự ưu tiên khi ra mắt: PER-06 → PER-05/04 → PER-01 → PER-07 → PER-02/03. PER-08 cần khi nền tảng có nhiều tenant.
+
+## 4. Phân kỳ
+
+| Đợt | Nội dung |
 |---|---|
-| Người dùng | Bệnh nhân, người nhà, khách, nhân viên, thực tập sinh; quản trị viên quản lý dữ liệu; đầu mối bệnh viện duyệt tuyến. |
-| Mục tiêu quy mô theo mindmap mới | Một tòa nhà thuộc bệnh viện hoặc một bệnh viện, khoảng 100–150 điểm đến. Chưa có danh sách POI và chưa cam kết toàn bộ trong tháng đầu. |
-| Pilot đề xuất trong 4 tuần (P0) | Một tầng/khu, 10–20 POI; bắt buộc đủ luồng tìm đích, định vị mốc/tầng bằng camera, QR/thủ công, tuyến an toàn, map 2D, chỉ dẫn và admin tối thiểu. Dựng mô hình 3D khảo sát cho vùng mẫu và demo hiển thị, cần xác nhận mức chi tiết. |
-| P1 — thử nghiệm kỹ thuật | Định vị 6-DoF trên vùng mẫu; nhiều tầng, OCR phân biệt tầng, tuyến xe lăn đã xác minh, camera overlay khi xác định hướng. OCR hỗ trợ P0 nếu cần phân tầng. |
-| P2 — mở rộng | 100–150 POI nếu vượt phạm vi pilot; tracking liên tục/VIO/SLAM, AR neo trong thế giới thực, native mobile, nhiều cơ sở, giọng nói và tích hợp dịch vụ. |
-| Nguồn lực | 2–3 người trong 1 tháng; ưu tiên GPU sẵn có cho AI/dựng 3D, CPU làm phương án dự phòng. Không API AI trả phí bắt buộc. |
-| Dữ liệu | Được phép chụp/quay tại khu vực cho phép; quy định lưu, xử lý, thời hạn lưu và phát hành cần được bệnh viện xác nhận riêng. |
+| P0 — MVP | Nhập bản đồ; quản lý tòa nhà, tầng, phòng, cửa; navigation graph và kiểm tra topology; tìm kiếm; định tuyến đa tầng; QR tái định vị; lối đóng tạm; Map Studio, phiên bản, phát hành; API cơ bản, tenant, phân quyền. |
+| P1 — Scale | SDK định vị indoor, nhận tầng, độ tin cậy; tự động hóa BIM/CAD; dẫn đường ngoài trời–trong nhà liền mạch; ngoại tuyến, lộ trình tiếp cận, analytics; SDK đa nền tảng; tích hợp hệ thống doanh nghiệp. |
+| P2 — Advanced | AI tạo bản đồ; AR và VPS; UWB; Digital Twin, marketplace, thu phí API; giám sát chất lượng tự động. |
 
-3D reconstruction từ ảnh/video khảo sát là hướng đã được người phụ trách dự án xác nhận lại; BIM chỉ là dữ liệu bổ sung nếu được cung cấp. Không yêu cầu train model từ đầu. Không coi bản đồ dựng lại là BIM đầy đủ tự động.
+Tài liệu nguồn có hai cách xếp khác nhau cho dẫn đường liền mạch và ngoại tuyến; bảng này theo bản phân kỳ sau cùng.
 
-## 4. Điểm khác biệt và giá trị
-Các giải pháp tham khảo: Xense AR, GoodMaps, MazeMap. Không khẳng định công nghệ chưa từng tồn tại. Giá trị đề xuất là định vị sử dụng dữ liệu khảo sát riêng, thiết bị phổ thông, website không cài app, tối ưu chi phí và tuyến đi theo quy tắc nội bộ bệnh viện. Tính khác biệt và mức chi phí cần được kiểm chứng khi pilot.
+## 5. Điểm khác biệt
+Đối thủ tham chiếu: Google Maps Platform, MapsIndoors, ArcGIS Indoors, IndoorAtlas, cùng Xense AR, GoodMaps, MazeMap. Hướng khác biệt đề xuất: quy trình biến tòa nhà bất kỳ thành bản đồ đã kiểm tra; một giao diện chung cho nhiều nguồn định vị; dẫn đường nhất quán xuyên tòa nhà, khuôn viên và đường phố. Đây là giả thuyết cần kiểm chứng, không khẳng định chưa ai làm.
 
-## 5. Giải pháp cốt lõi
-- Offline: video/ảnh khảo sát hai chiều và nhiều góc → OpenCV/FFmpeg lọc frame → COLMAP tái tạo điểm 3D và camera pose → căn chỉnh theo mốc đo (mét) → mesh nhẹ GLB phục vụ web; BIM nếu có cùng hệ tọa độ.
-- Offline: MegaLoc tạo embedding 8448 chiều, FAISS lập chỉ mục; ảnh, đặc trưng cục bộ và landmark 3D gắn phiên bản bản đồ, vị trí, hướng và tầng.
-- Online: GPS (ưu tiên mềm) + frames chất lượng → MegaLoc → FAISS Top-K → SuperPoint + LightGlue (SIFT dự phòng) → RANSAC, OCR khi cần → vị trí rời rạc; PnP-RANSAC cho 6-DoF nếu có 2D–3D tương ứng, camera intrinsics và kiểm định đạt.
-- Điều hướng: A* trên graph có hướng, lọc cạnh cấm/đóng, hiện bản đồ và hướng dẫn; không tự suy diễn hướng hoặc tầng khi thiếu bằng chứng.
+## 6. Chỉ số nghiệm thu đề xuất (MVP)
 
-Các model là ứng viên ưu tiên, không phải kết luận tốt nhất sau benchmark; cần xác nhận giấy phép mã nguồn/trọng số và điều kiện sử dụng nội bộ/thương mại trước khi triển khai.
-
-## 6. Kết quả mong đợi và chỉ số nghiệm thu đề xuất
-- Người dùng có thể mở web, tìm POI, định vị hoặc dùng fallback, nhận đường công cộng tới đúng cửa đích.
-- Có mô hình 3D vùng mẫu, bản đồ graph, bộ dữ liệu được phép sử dụng, source code và báo cáo benchmark.
-- Định vị mốc đúng ≥90% trên truy vấn known được chấp nhận; coverage ≥80%; FAR unknown ≤5%; báo thêm nhầm tầng, accuracy toàn tập và số mẫu.
-- P95 định vị end-to-end ≤5 giây, routing server ≤500 ms trên phạm vi pilot; không để đường đi qua cạnh bị cấm trong test và walkthrough.
-- Đo thời gian tìm đích/số lần hỏi đường trước và sau trong pilot; chưa có baseline thực địa.
-- 6-DoF là bài kiểm chứng riêng (sai số mét/góc), không đánh đồng với nhận diện mốc. Ngưỡng và quy mô do mentor duyệt.
-
-## 7. Kế hoạch 4 tuần
-
-| Tuần | Đầu ra dự kiến |
+| Chỉ số | Mục tiêu |
 |---|---|
-| 1 | Duyệt hồ sơ 5 tài liệu, phạm vi và quyền dữ liệu. Khảo sát 5–10 mốc, benchmark AI/GPU và thử HTTPS camera. |
-| 2 | Khảo sát vùng pilot, spatial map mẫu, graph/POI, FAISS index, bản đồ 2D và mô hình 3D mẫu. |
-| 3 | Tích hợp camera–AI–route trên mobile; QR/manual; admin tối thiểu; thử 6-DoF nếu đủ dữ liệu. |
-| 4 | Test độc lập, test sai tầng/unknown, walkthrough, privacy review, demo và bàn giao. |
+| Tìm được đường hợp lệ trên dữ liệu đã xác nhận | ≥ 99% |
+| Đúng bước rẽ trên tuyến đã kiểm thử | ≥ 95% |
+| API tìm đường, p95 | ≤ 500 ms |
+| Tải tuyến từ dữ liệu có sẵn trên thiết bị | ≤ 2 giây |
+| Sai số định vị không thêm hạ tầng | Đo riêng theo từng môi trường |
+| Sai số khi có hạ tầng chính xác cao | ≤ 1 m tại vùng đã kiểm chứng |
 
-Phân vai đề xuất: AI/Data (khảo sát, model, mapping), Backend/DevOps (DB, routing, API, bảo mật), Frontend (web, camera, map/3D). Nếu chỉ 2 người, gộp Backend + Frontend và giảm tính năng P1.
+Không cam kết dưới 1 m trên mọi tòa nhà.
 
-## 8. Cần mentor và bệnh viện xác nhận
-D01 phạm vi pilot và 100–150 POI; D02 quyền dữ liệu, đường được phép, người duyệt; D03 KPI; D04 GPU/cấu hình/giấy phép AI; D05 máy chủ/mạng; D06 mức 3D, 6-DoF và đa tầng cần demo; D07 quyền quản trị và publish; D08 phương án xác định tầng: NFC kèm QR (đề xuất), Bluetooth beacon hoặc Wi-Fi.
+## 7. Kinh doanh
+B2B2C kết hợp nền tảng API: Venue SaaS, Navigation API/SDK, Mapping-as-a-Service, gói định vị chính xác cao. Không công bố phủ sóng địa điểm chưa có bản đồ xác minh.
 
-Không dùng cho chẩn đoán, điều phối cấp cứu hoặc thoát hiểm; không pilot rộng khi chưa xác minh tuyến và quyền dữ liệu.
+## 8. Kế hoạch 4 tuần (2–3 người)
 
-**Nguồn nội bộ:** ảnh mindmap người dùng 25/12/2026; Project Brief v1.0 và SRS v1.0 ngày 24/12/2026; kết quả PoC CPU và thử MegaLoc GPU do người dùng cung cấp; trao đổi thiết kế Hybrid VPS. Các thay đổi cần được duyệt trước khi khóa baseline.
+**Phạm vi đợt này:** một khu trong một tòa nhà, 2 tầng, 10–20 điểm đến, chạy trên mobile web dạng PWA (iOS và Android, thêm được vào màn hình chính, không bắt buộc cài). Danh sách yêu cầu ở mục 5.1 của tài liệu 03.
+
+| Tuần | Đầu ra |
+|---|---|
+| 1 | Duyệt phạm vi và công nghệ; chọn địa điểm, xin quyền khảo sát; chốt data model; dựng khung API và web. |
+| 2 | Nhập mặt bằng PDF/ảnh, căn tầng, tạo POI và navigation graph; công cụ sửa và kiểm topology tối thiểu. |
+| 3 | Tìm kiếm, định tuyến 2 tầng, chỉ dẫn từng bước, QR định vị, phát hành bản đồ; thêm web app manifest và biểu tượng PWA. |
+| 4 | Kiểm thử thực địa, sửa lỗi, kiểm quyền riêng tư, demo và bàn giao. |
+
+Phân vai đề xuất: Backend/dữ liệu (DB, routing, API), Frontend (web, bản đồ), khảo sát và kiểm thử. Nếu chỉ 2 người, gộp khảo sát vào hai vai còn lại.
+
+**Để sau đợt này (chưa lên lịch):** app iOS/Android, nhập BIM/CAD, SDK định vị, 3D và AR, dẫn đường ngoài trời, nhiều tenant, Developer Platform, analytics, pilot thương mại và mở rộng.
+
+## 9. Cần xác nhận
+- D01 Phạm vi đợt 4 tuần ở mục 8 (nguồn lực đã chốt: 2–3 người, 4 tuần).
+- D02 Địa điểm pilot, quyền khảo sát, người duyệt tuyến.
+- D03 Ngưỡng KPI.
+- D04 Công nghệ: .NET/Azure theo tài liệu nguồn, thay cho Python/FastAPI của bản cũ; nhóm đã quen công nghệ nào.
+- D05 Nơi đặt dữ liệu: cloud hay tại chỗ (bệnh viện có thể không cho đưa ra ngoài).
+- D06 SDK định vị thử ở đợt sau và ngân sách license, thiết bị.

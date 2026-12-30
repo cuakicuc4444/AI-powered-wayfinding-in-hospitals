@@ -1,6 +1,8 @@
 <!-- md-style -->
 # Xense AR (Viettel High Tech): đào sâu
 
+> **Cập nhật 30/12/2026:** dự án chuyển sang nền tảng 3D trong nhà và ngoài trời cho nhiều loại địa điểm, có app iOS/Android (xem [Brief](../project-design/02_Project_Brief.md)). Dữ liệu khảo sát giữ nguyên, dùng làm tham chiếu đối thủ.
+
 > Xense có sản phẩm thật (cổng quản lý, công cụ quét, SDK, app trên hai chợ ứng dụng), nhưng **?các con số ấn tượng trong blog phần lớn không có bằng chứng đi kèm**. Ở Bạch Mai, chính họ có bài ghi là _triển khai thử nghiệm_.
 
 Khảo sát ngày 24/12/2026, chỉ dùng nguồn công khai, chưa dùng thử sản phẩm.
