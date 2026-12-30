@@ -58,6 +58,7 @@
 
 /* Tấm biển: nền xanh, viền trắng lùi vào trong như biển chỉ dẫn ngoài đường. */
 .sign {
+  container-type: inline-size;
   padding: 4px;
   border-radius: 10px;
   background: var(--sign);
@@ -98,6 +99,18 @@
 .sign-metres strong {
   font-size: var(--text-sign);
   font-weight: 800;
+}
+
+/* Người dùng phóng chữ lớn: mũi tên và số mét lên một hàng, câu chữ dùng trọn bề ngang. */
+@container (max-width: 14rem) {
+  .sign-face {
+    grid-template-columns: 52px 1fr;
+  }
+
+  .sign-face > div:not(.sign-icon) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
 }
 
 /* Nút thang máy: con số phải bấm, không phải hướng đi. */
@@ -176,11 +189,9 @@
   position: absolute;
   top: 45%;
   display: grid;
-  justify-items: center;
   padding: var(--s3);
   background: var(--sign);
   color: var(--on-sign);
-  font-weight: 700;
 }
 
 .edge-left {
@@ -194,6 +205,7 @@
 }
 
 .low {
+  min-height: 0;
   display: flex;
   align-items: flex-end;
   gap: var(--s2);
@@ -232,7 +244,7 @@
 
 .map-sheet {
   display: flex;
-  flex: 0 0 56%;
+  flex: 0 0 50%;
   flex-direction: column;
   min-height: 0;
   background: var(--paper);

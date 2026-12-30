@@ -6,7 +6,7 @@ import type { Route, Step } from './route'
 import type { MapNode, Point } from './types'
 
 /** Bắt đầu báo chỗ rẽ khi còn cách chừng này mét. */
-export const NOTICE_METRES = 8
+export const NOTICE_METRES = 9
 
 export interface Guide {
   icon: 'straight' | 'left' | 'right' | 'back' | 'lift' | 'stairs' | 'arrive'
@@ -73,7 +73,7 @@ function guideFor(step: Step, metres: number, to: Route['to']): Guide {
   if (metres > NOTICE_METRES) return { icon: 'straight', title: 'Đi thẳng', sub: step.place ? `đến ${step.place}` : '', metres }
   if (step.kind === 'lift') return { icon: 'lift', title: 'Vào thang máy', sub: `${sideText[step.turn]}, bấm số ${step.toFloor}`, metres }
   if (step.kind === 'stairs') return { icon: 'stairs', title: 'Đi thang bộ', sub: `${sideText[step.turn]}, ${step.toFloor! > step.floor ? 'lên' : 'xuống'} tầng ${step.toFloor}`, metres }
-  if (step.kind === 'arrive') return { icon: 'arrive', title: to.name, sub: `cửa ${sideText[step.turn]}`, metres }
+  if (step.kind === 'arrive') return { icon: 'arrive', title: to.name, sub: to.kind === 'exit' ? sideText[step.turn] : `cửa ${sideText[step.turn]}`, metres }
   return { icon: step.turn, title: turnText[step.turn], sub: step.place ? `ở ${step.place}` : '', metres }
 }
 

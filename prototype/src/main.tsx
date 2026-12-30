@@ -1,4 +1,7 @@
 import '@fontsource-variable/overpass/wght.css'
+import './styles/tokens.css'
+import './styles/base.css'
+import './guest/pages.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
@@ -6,9 +9,6 @@ import { CameraPage } from './guest/Camera'
 import { Home } from './guest/Home'
 import { Place } from './guest/Place'
 import { Steps } from './guest/Steps'
-import './styles/tokens.css'
-import './styles/base.css'
-import './guest/pages.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

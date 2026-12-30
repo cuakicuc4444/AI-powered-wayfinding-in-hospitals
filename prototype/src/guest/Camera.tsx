@@ -74,6 +74,7 @@ function Live({ from, to, onFrom }: { from: string; to: string; onFrom: (id: str
   const drag = useRef<{ x: number; time: number } | null>(null)
   const keys = useRef(new Set<string>())
   const fastTimer = useRef(0)
+  const facingAway = useRef(0)
   const withoutCamera = (why: string) => navigate(`/cac-buoc?tai=${from}&den=${sim.toId}&vi=${why}`, { replace: true })
 
   const look = (radians: number, seconds: number) => {
@@ -95,7 +96,7 @@ function Live({ from, to, onFrom }: { from: string; to: string; onFrom: (id: str
       .then(([{ CorridorScene }]) => {
         if (gone) return
         scene = new CorridorScene(canvas.current!, hospital, calm)
-        const fit = () => scene!.resize(stage.current!.clientWidth, stage.current!.clientHeight)
+        const fit = () => stage.current && scene!.resize(stage.current.clientWidth, stage.current.clientHeight)
         observer = new ResizeObserver(fit)
         observer.observe(stage.current!)
         fit()
@@ -109,6 +110,7 @@ function Live({ from, to, onFrom }: { from: string; to: string; onFrom: (id: str
           if (keys.current.has('ArrowLeft')) sim.look(dt * 1.4)
           if (keys.current.has('ArrowRight')) sim.look(-dt * 1.4)
           sim.tick(dt)
+          facingAway.current = sim.turnHint ? facingAway.current + dt : 0
           scene!.update(sim, now / 1000)
           if (now - shown < 100) return
           shown = now
@@ -165,7 +167,9 @@ function Live({ from, to, onFrom }: { from: string; to: string; onFrom: (id: str
 
   const target = findRoom(hospital, sim.toId)!
   const unsure = sim.lost || sim.dark
-  const guide = progress?.guide
+  // Đang rẽ bình thường cũng lệch hướng chốc lát, nên chỉ nhắc khi lệch đủ lâu.
+  const turn = facingAway.current > 0.6 ? sim.turnHint : null
+  const guide = turn ? { icon: turn, title: turn === 'left' ? 'Quay sang trái' : 'Quay sang phải', sub: 'để thấy mũi tên', metres: 0 } : progress?.guide
   const near = nearest(hospital, pose.floor, pose.position)
   const user = { position: sim.sure.position, yaw: pose.yaw, sure: !unsure }
   const facing: Point =
@@ -208,15 +212,17 @@ function Live({ from, to, onFrom }: { from: string; to: string; onFrom: (id: str
               <section className="sign">
                 <div className="sign-face">
                   <div className="sign-icon">
-                    <GuideIcon icon={guide.icon} floor={progress.next.toFloor} />
+                    {turn ? turn === 'left' ? <ArrowLeft size="100%" aria-hidden /> : <ArrowRight size="100%" aria-hidden /> : <GuideIcon icon={guide.icon} floor={progress?.next.toFloor} />}
                   </div>
                   <div>
                     <h1>{guide.title}</h1>
                     {guide.sub && <p>{guide.sub}</p>}
                   </div>
-                  <p className="sign-metres">
-                    <strong>{roundMetres(guide.metres)}</strong> m
-                  </p>
+                  {!turn && (
+                    <p className="sign-metres">
+                      <strong>{roundMetres(guide.metres)}</strong> m
+                    </p>
+                  )}
                 </div>
               </section>
             )}
@@ -245,10 +251,9 @@ function Live({ from, to, onFrom }: { from: string; to: string; onFrom: (id: str
               </section>
             )}
 
-            {sim.turnHint && (
-              <p className={`edge edge-${sim.turnHint}`}>
-                {sim.turnHint === 'left' ? <ArrowLeft size={32} aria-hidden /> : <ArrowRight size={32} aria-hidden />}
-                {sim.turnHint === 'left' ? 'Quay trái' : 'Quay phải'}
+            {turn && (
+              <p className={`edge edge-${turn}`} aria-hidden>
+                {turn === 'left' ? <ArrowLeft size={36} /> : <ArrowRight size={36} />}
               </p>
             )}
 
@@ -294,7 +299,7 @@ function Live({ from, to, onFrom }: { from: string; to: string; onFrom: (id: str
                 Thu nhỏ
               </button>
             </div>
-            <FloorMap {...mapProps} label={`Bản đồ tầng ${pose.floor}, có vị trí của bạn và đường đến ${target.name}`} />
+            <FloorMap {...mapProps} focus={[user.position, ...mapProps.route]} label={`Bản đồ tầng ${pose.floor}, có vị trí của bạn và đường đến ${target.name}`} />
           </section>
         )}
 
@@ -332,7 +337,7 @@ function Live({ from, to, onFrom }: { from: string; to: string; onFrom: (id: str
             <p>Lối vào đang đóng. Nhân viên ở quầy hướng dẫn sẽ chỉ bạn cách khác.</p>
             {target.id !== 'huong-dan' && (
               <button type="button" className="btn btn-main" onClick={() => sim.goTo('huong-dan')}>
-                Chỉ đường đến quầy hướng dẫn
+                Đến quầy hướng dẫn
               </button>
             )}
             <Link className="btn" to="/">

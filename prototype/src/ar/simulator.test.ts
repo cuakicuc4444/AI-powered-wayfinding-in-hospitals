@@ -41,11 +41,11 @@ describe('tiến độ', () => {
     }
   })
 
-  it('báo rẽ khi còn 8 m và đổi sang bước sau khi qua chỗ rẽ', () => {
+  it('báo rẽ khi còn 9 m và đổi sang bước sau khi qua chỗ rẽ', () => {
     const r = findRoute(hospital, 'cua-chinh', 'xet-nghiem')
     if (!r.ok) throw new Error()
     const turn = r.route.steps[1]
-    expect(progressAt(r.route, 0, turn.at - 9).guide.title).toBe('Đi thẳng')
+    expect(progressAt(r.route, 0, turn.at - 10).guide.title).toBe('Đi thẳng')
     expect(progressAt(r.route, 0, turn.at - 5).guide).toMatchObject({ title: 'Rẽ phải', metres: 5 })
     expect(progressAt(r.route, 0, turn.at + 0.5).guide.title).toBe('Đi thẳng')
   })

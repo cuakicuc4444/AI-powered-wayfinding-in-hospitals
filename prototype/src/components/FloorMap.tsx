@@ -155,7 +155,9 @@ export function FloorMap({ map, floor, heading = [0, -1], focus, route, current,
             const [x, y, w] = r.rect
             const a = px([x, map.size[1]])
             const c = px([x + w, map.size[1]])
-            const t = px([x + w / 2, y + 2.6])
+            const edge = px([x + w / 2, y + 1])
+            const out = rotate([0, 1], heading)
+            const t: Point = [Math.min(Math.max(edge[0] + out[0] * 40, 36), width - 36), edge[1] + out[1] * 16]
             return (
               <g key={r.id}>
                 <line x1={a[0]} y1={a[1]} x2={c[0]} y2={c[1]} className="map-exit" />

@@ -68,7 +68,7 @@ export function Home() {
           enterKeyHint="search"
           autoComplete="off"
           aria-label="Tên khoa, phòng hoặc số phòng"
-          placeholder="Tên phòng hoặc số phòng"
+          placeholder="Tên hoặc số phòng"
           value={query}
           onChange={(e) => search(e.target.value)}
         />

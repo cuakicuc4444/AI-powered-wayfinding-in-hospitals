@@ -96,6 +96,10 @@
   background: none;
 }
 
+.page section > h2 {
+  margin-top: var(--s2);
+}
+
 .amenities {
   display: flex;
   flex-wrap: wrap;
