@@ -38,6 +38,8 @@ export class Simulator {
   sure: Pose
   progress: Progress | null = null
 
+  /** Lối do bảng mô phỏng đóng. */
+  private own = new Set<string>()
   private track: MapNode[] = []
   private along = 0
   private onRoute = true
@@ -50,8 +52,10 @@ export class Simulator {
     readonly map: MapData,
     fromId: string,
     public toId: string,
+    closed: ReadonlySet<string> = new Set(),
   ) {
-    const result = findRoute(map, fromId, toId)
+    this.closed = new Set(closed)
+    const result = findRoute(map, fromId, toId, closed)
     const from = map.rooms.find((r) => r.id === fromId && r.door)
     if (!from) throw new Error(`Không có nơi ${fromId}`)
     const edge = map.edges.find((e) => e.id === `vao:${from.id}`)!
@@ -183,10 +187,43 @@ export class Simulator {
     return this.route.legs.length > this.leg + 1 && this.tryClosing([this.route.steps.some((s) => s.kind === 'lift') ? 'thang-may' : 'thang-bo'])
   }
 
+  /** Trang quản trị vừa đóng hoặc mở lối. Chỉ đổi đường khi tuyến phía trước bị chặn. */
+  setClosures(official: ReadonlySet<string>) {
+    this.closed = new Set([...official, ...this.own])
+    if (this.phase === 'arrived') return
+    if (this.phase !== 'no-path' && !this.blockedAhead()) return
+    const result = this.routeFromHere(this.closed)
+    if (!result.ok) {
+      this.phase = 'no-path'
+      this.walking = false
+      return
+    }
+    this.follow(result.route)
+    if (this.phase === 'transfer' || this.phase === 'no-path') this.phase = 'walk'
+    this.say('closed')
+  }
+
+  private blockedAhead() {
+    if (!this.route) return true
+    const closedBetween = (a: MapNode, b: MapNode) => this.map.edges.some((e) => this.closed.has(e.id) && ((e.a === a.id && e.b === b.id) || (e.a === b.id && e.b === a.id)))
+    const { legs } = this.route
+    let d = 0
+    const here = project(legs[this.leg], this.pose.position).d
+    for (let l = this.leg; l < legs.length; l++) {
+      if (l > this.leg && closedBetween(legs[l - 1].at(-1)!, legs[l][0])) return true
+      for (let i = 1; i < legs[l].length; i++) {
+        d += Math.hypot(legs[l][i].x - legs[l][i - 1].x, legs[l][i].y - legs[l][i - 1].y)
+        if ((l > this.leg || d > here + 0.1) && closedBetween(legs[l][i - 1], legs[l][i])) return true
+      }
+    }
+    return false
+  }
+
   private tryClosing(ids: string[]) {
     const closed = new Set([...this.closed, ...ids])
     const result = this.routeFromHere(closed)
     if (!result.ok) return false
+    for (const id of ids) this.own.add(id)
     this.closed = closed
     this.follow(result.route)
     this.say('closed')
@@ -194,6 +231,7 @@ export class Simulator {
   }
 
   closeEverything() {
+    this.own.add(`vao:${this.toId}`)
     this.closed = new Set([...this.closed, `vao:${this.toId}`])
     this.phase = 'no-path'
     this.walking = false

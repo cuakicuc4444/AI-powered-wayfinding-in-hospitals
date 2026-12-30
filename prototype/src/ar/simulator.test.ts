@@ -128,3 +128,34 @@ describe('tìm kiếm', () => {
     expect(searchRooms(hospital.rooms, 'zzz')).toEqual([])
   })
 })
+
+describe('trang quản trị đóng lối', () => {
+  const seg = (sim: Simulator) => {
+    const [a, b] = sim.route!.legs[0].slice(-3)
+    return hospital.edges.find((e) => (e.a === a.id && e.b === b.id) || (e.a === b.id && e.b === a.id))!.id
+  }
+
+  it('đang đi mà lối phía trước bị đóng thì đổi đường và vẫn tới nơi', () => {
+    const sim = started('cua-chinh', 'noi-soi')
+    const before = sim.progress!.remaining
+    sim.setClosures(new Set([seg(sim)]))
+    expect(sim.notice).toBe('closed')
+    expect(sim.progress!.remaining).toBeGreaterThan(before)
+    expect(walk(sim)).toBe(true)
+  })
+
+  it('lối không nằm trên tuyến thì không làm phiền', () => {
+    const sim = started('cua-chinh', 'noi-soi')
+    sim.setClosures(new Set(['1:14,20~1:14,28']))
+    expect(sim.notice).toBe(null)
+  })
+
+  it('hết đường thì báo, mở lại thì đi tiếp', () => {
+    const sim = started('cua-chinh', 'noi-soi')
+    sim.setClosures(new Set(['thang-may', 'thang-bo']))
+    expect(sim.phase).toBe('no-path')
+    sim.setClosures(new Set())
+    expect(sim.phase).toBe('walk')
+    expect(walk(sim)).toBe(true)
+  })
+})

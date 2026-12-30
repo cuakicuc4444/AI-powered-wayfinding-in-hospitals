@@ -1,25 +1,27 @@
 import { ChevronRight, MapPin, Search, X } from 'lucide-react'
 import { useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { APP_NAME, hospital } from '../data/hospital'
+import { APP_NAME } from '../data/hospital'
 import { findRoom, whereIs } from '../lib/place'
 import { findRoute, roundMetres } from '../lib/route'
 import { searchRooms } from '../lib/search'
+import { useStore } from '../lib/store'
 import type { Room } from '../lib/types'
 
 const AMENITIES = ['Nhà vệ sinh', 'Nhà thuốc', 'Thu viện phí', 'Căng tin', 'Quầy hướng dẫn', 'Cửa chính']
 
 export function Home() {
   const [params, setParams] = useSearchParams()
+  const { map, closed } = useStore()
   const input = useRef<HTMLInputElement>(null)
   const query = params.get('tim') ?? ''
-  const here = findRoom(hospital, params.get('tai'))
+  const here = findRoom(map, params.get('tai'))
   const badCode = params.has('tai') && !here
-  const results = searchRooms(hospital.rooms, query).filter((r) => r.id !== here?.id)
-  const places = hospital.rooms.filter((r) => r.kind === 'dest' && r.id !== here?.id)
+  const results = searchRooms(map.rooms, query).filter((r) => r.id !== here?.id)
+  const places = map.rooms.filter((r) => r.kind === 'dest' && r.id !== here?.id)
 
   const metres = (room: Room) => {
-    const result = here && findRoute(hospital, here.id, room.id)
+    const result = here && findRoute(map, here.id, room.id, closed)
     return result?.ok ? result.route.length : undefined
   }
   const search = (text: string) => {
@@ -37,7 +39,7 @@ export function Home() {
         <Link to={link(room.id)}>
           <span>
             <strong>{room.name}</strong>
-            {whereIs(hospital, room)}
+            {whereIs(map, room)}
             {far !== undefined && `, cách ${roundMetres(far)} m`}
           </span>
           <ChevronRight size={20} aria-hidden />
@@ -107,7 +109,7 @@ export function Home() {
         <>
           <ul className="amenities" aria-label="Hay tìm">
             {AMENITIES.filter((name) => name !== here?.name).map((name) => {
-              const found = hospital.rooms.filter((r) => r.name === name)
+              const found = map.rooms.filter((r) => r.name === name)
               return (
                 <li key={name}>
                   {found.length === 1 ? (
@@ -123,7 +125,7 @@ export function Home() {
               )
             })}
           </ul>
-          {hospital.floors.map(({ level, name }) => (
+          {map.floors.map(({ level, name }) => (
             <section key={level}>
               <h2>{name}</h2>
               <ul className="places">{places.filter((r) => r.floor === level).map(item)}</ul>

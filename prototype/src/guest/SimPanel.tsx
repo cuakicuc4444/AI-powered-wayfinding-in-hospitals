@@ -1,7 +1,7 @@
 import { ArrowUp, ChevronDown, ChevronUp } from 'lucide-react'
 import { useState } from 'react'
 import type { Simulator } from '../ar/simulator'
-import { hospital, QR_PLACES } from '../data/hospital'
+import { QR_PLACES } from '../data/hospital'
 import { findRoom } from '../lib/place'
 
 interface Props {
@@ -72,8 +72,8 @@ export function SimPanel({ sim, from, onFrom, onDenied, onWalk }: Props) {
         <label>
           Đứng ở
           <select value={from} onChange={(e) => onFrom(e.target.value)}>
-            {QR_PLACES.filter((id) => id !== sim.toId).map((id) => {
-              const room = findRoom(hospital, id)!
+            {QR_PLACES.filter((id) => id !== sim.toId && findRoom(sim.map, id)).map((id) => {
+              const room = findRoom(sim.map, id)!
               return (
                 <option key={id} value={id}>
                   {room.name}, tầng {room.floor}

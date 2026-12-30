@@ -2,9 +2,9 @@ import { ArrowLeft } from 'lucide-react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { FloorMap } from '../components/FloorMap'
 import { GuideIcon } from '../components/GuideIcon'
-import { hospital } from '../data/hospital'
 import { findRoom } from '../lib/place'
 import { findRoute } from '../lib/route'
+import { useStore } from '../lib/store'
 
 const reasons: Record<string, { title: string; text: string }> = {
   'tu-choi': { title: 'Camera đang tắt', text: 'Bạn vẫn đi được bằng bản đồ và các bước dưới đây. Muốn thấy mũi tên trên hình, hãy cho phép camera trong cài đặt trình duyệt rồi bật lại.' },
@@ -14,11 +14,12 @@ const reasons: Record<string, { title: string; text: string }> = {
 /** Đường lui khi không dùng camera: đọc được trọn đường đi mà không cần định vị. */
 export function Steps() {
   const [params, setParams] = useSearchParams()
-  const to = findRoom(hospital, params.get('den'))
+  const { map, closed } = useStore()
+  const to = findRoom(map, params.get('den'))
   if (!to) return <Navigate to="/" replace />
-  const from = findRoom(hospital, params.get('tai'))
+  const from = findRoom(map, params.get('tai'))
   const reason = reasons[params.get('vi') ?? '']
-  const result = from && findRoute(hospital, from.id, to.id)
+  const result = from && findRoute(map, from.id, to.id, closed)
 
   return (
     <main className="page steps-page">
@@ -44,9 +45,9 @@ export function Steps() {
           <option value="" disabled>
             Chọn nơi bạn nhìn thấy
           </option>
-          {hospital.floors.map((f) => (
+          {map.floors.map((f) => (
             <optgroup key={f.level} label={f.name}>
-              {hospital.rooms
+              {map.rooms
                 .filter((r) => r.floor === f.level && r.door && r.id !== to.id)
                 .map((r) => (
                   <option key={r.id} value={r.id}>
@@ -64,7 +65,7 @@ export function Steps() {
             <section key={i}>
               <h2>Tầng {leg[0].floor}</h2>
               <div className="steps-map">
-                <FloorMap map={hospital} floor={leg[0].floor} route={points} from={points[0]} targetId={leg.at(-1)!.roomId} label={`Đường đi trên tầng ${leg[0].floor}`} />
+                <FloorMap map={map} closed={closed} floor={leg[0].floor} route={points} from={points[0]} targetId={leg.at(-1)!.roomId} label={`Đường đi trên tầng ${leg[0].floor}`} />
               </div>
               <ol className="steps">
                 {result.route.steps

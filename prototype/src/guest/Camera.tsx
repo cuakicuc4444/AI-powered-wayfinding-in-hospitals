@@ -5,9 +5,9 @@ import type { CorridorScene } from '../ar/scene'
 import { Simulator } from '../ar/simulator'
 import { FloorMap } from '../components/FloorMap'
 import { GuideIcon } from '../components/GuideIcon'
-import { hospital } from '../data/hospital'
 import { findRoom, nearest, whereIs } from '../lib/place'
 import { roundMetres } from '../lib/route'
+import { getStore, useStore } from '../lib/store'
 import type { Point } from '../lib/types'
 import { SimPanel } from './SimPanel'
 import './Camera.css'
@@ -17,8 +17,9 @@ const FAST = 3.5
 export function CameraPage() {
   const [params, setParams] = useSearchParams()
   const [allowed, setAllowed] = useState(false)
-  const to = findRoom(hospital, params.get('den'))
-  const asked = findRoom(hospital, params.get('tai'))?.id
+  const { map } = useStore()
+  const to = findRoom(map, params.get('den'))
+  const asked = findRoom(map, params.get('tai'))?.id
   // Không quét mã QR thì mô phỏng cho đứng ở cửa chính.
   const from = asked && asked !== to?.id ? asked : to?.id === 'cua-chinh' ? 'tiep-nhan' : 'cua-chinh'
 
@@ -62,7 +63,10 @@ export function CameraPage() {
 
 function Live({ from, to, onFrom }: { from: string; to: string; onFrom: (id: string) => void }) {
   const navigate = useNavigate()
-  const [sim] = useState(() => new Simulator(hospital, from, to))
+  const { closed } = useStore()
+  // Đang đi dở thì giữ bản đồ lúc bắt đầu, dù trang quản trị vừa phát hành bản khác.
+  const [map] = useState(() => getStore().map)
+  const [sim] = useState(() => new Simulator(map, from, to, closed))
   const [, refresh] = useReducer((n: number) => n + 1, 0)
   const [ready, setReady] = useState(false)
   const [big, setBig] = useState(false)
@@ -95,7 +99,7 @@ function Live({ from, to, onFrom }: { from: string; to: string; onFrom: (id: str
     Promise.all([import('../ar/scene'), document.fonts.load('700 40px "Overpass Variable"', 'Khám nội')])
       .then(([{ CorridorScene }]) => {
         if (gone) return
-        scene = new CorridorScene(canvas.current!, hospital, calm)
+        scene = new CorridorScene(canvas.current!, map, calm)
         const fit = () => stage.current && scene!.resize(stage.current.clientWidth, stage.current.clientHeight)
         observer = new ResizeObserver(fit)
         observer.observe(stage.current!)
@@ -156,6 +160,8 @@ function Live({ from, to, onFrom }: { from: string; to: string; onFrom: (id: str
     }
   }, [sim])
 
+  useEffect(() => sim.setClosures(closed), [sim, closed])
+
   const { phase, progress, pose } = sim
   const walking = phase === 'walk'
   useEffect(() => {
@@ -165,18 +171,18 @@ function Live({ from, to, onFrom }: { from: string; to: string; onFrom: (id: str
     return () => clearTimeout(timer)
   }, [walking])
 
-  const target = findRoom(hospital, sim.toId)!
+  const target = findRoom(map, sim.toId)!
   const unsure = sim.lost || sim.dark
   // Đang rẽ bình thường cũng lệch hướng chốc lát, nên chỉ nhắc khi lệch đủ lâu.
   const turn = facingAway.current > 0.6 ? sim.turnHint : null
   const guide = turn ? { icon: turn, title: turn === 'left' ? 'Quay sang trái' : 'Quay sang phải', sub: 'để thấy mũi tên', metres: 0 } : progress?.guide
-  const near = nearest(hospital, pose.floor, pose.position)
+  const near = nearest(map, pose.floor, pose.position)
   const user = { position: sim.sure.position, yaw: pose.yaw, sure: !unsure }
   const facing: Point =
     Math.abs(Math.sin(pose.yaw)) > Math.abs(Math.cos(pose.yaw)) ? [-Math.sign(Math.sin(pose.yaw)), 0] : [0, -Math.sign(Math.cos(pose.yaw))]
   const leg = sim.route?.legs[sim.leg] ?? []
   const mapProps = {
-    map: hospital,
+    map,
     floor: pose.floor,
     heading: facing,
     route: leg.map((n): Point => [n.x, n.y]),
@@ -321,7 +327,7 @@ function Live({ from, to, onFrom }: { from: string; to: string; onFrom: (id: str
         {phase === 'arrived' && (
           <section className="sheet">
             <h1>Đã đến {target.name}</h1>
-            <p>{whereIs(hospital, target)}. {target.kind === 'exit' ? 'Lối ra' : target.kind === 'desk' ? 'Quầy' : 'Cửa'} ngay trước mặt bạn.</p>
+            <p>{whereIs(map, target)}. {target.kind === 'exit' ? 'Lối ra' : target.kind === 'desk' ? 'Quầy' : 'Cửa'} ngay trước mặt bạn.</p>
             <Link className="btn btn-main" to="/">
               Xong
             </Link>
@@ -362,7 +368,7 @@ function Live({ from, to, onFrom }: { from: string; to: string; onFrom: (id: str
               <p>
                 <strong>{target.name}</strong>
                 <span>
-                  {phase === 'scan' || !progress ? whereIs(hospital, target) : `Còn ${roundMetres(progress.remaining)} m${target.floor !== pose.floor ? `, ${target.floor > pose.floor ? 'lên' : 'xuống'} tầng ${target.floor}` : ''}`}
+                  {phase === 'scan' || !progress ? whereIs(map, target) : `Còn ${roundMetres(progress.remaining)} m${target.floor !== pose.floor ? `, ${target.floor > pose.floor ? 'lên' : 'xuống'} tầng ${target.floor}` : ''}`}
                 </span>
               </p>
               <button type="button" className="btn" onClick={() => setStopping(true)}>

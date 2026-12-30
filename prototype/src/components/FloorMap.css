@@ -157,3 +157,7 @@
 .is-compact .map-building {
   stroke-width: 2;
 }
+
+.has-plan .map-room {
+  fill-opacity: 0.45;
+}

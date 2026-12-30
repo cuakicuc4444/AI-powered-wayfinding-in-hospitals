@@ -1,6 +1,13 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { MapData, Point, Room } from '../lib/types'
 import './FloorMap.css'
+
+/** Phép đổi giữa mét trên bản đồ và điểm trên màn hình, đưa cho lớp phủ. */
+export interface View {
+  scale: number
+  px: (p: Point) => Point
+  metres: (clientX: number, clientY: number) => Point
+}
 
 interface Props {
   map: MapData
@@ -20,6 +27,10 @@ interface Props {
   user?: { position: Point; yaw: number; sure: boolean }
   /** Bản đồ nhỏ: chỉ hình khối và tuyến, không có chữ. */
   compact?: boolean
+  /** Ảnh mặt bằng đặt dưới các phòng để vẽ theo. */
+  plan?: { src: string; rect: Room['rect'] }
+  /** Lớp phủ tương tác. Chỉ dùng khi bản đồ không xoay. */
+  children?: (view: View) => ReactNode
 }
 
 /** Xoay theo góc vuông để `heading` hướng lên trên. */
@@ -51,7 +62,7 @@ function wrap(text: string, width: number, size: number) {
   return lines.every((l) => l.length <= max) ? lines : []
 }
 
-export function FloorMap({ map, floor, heading = [0, -1], focus, route, current, from, targetId, closed, label, user, compact }: Props) {
+export function FloorMap({ map, floor, heading = [0, -1], focus, route, current, from, targetId, closed, label, user, compact, plan, children }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState<Point>([0, 0])
 
@@ -79,6 +90,10 @@ export function FloorMap({ map, floor, heading = [0, -1], focus, route, current,
     const r = bounds(corners(rect).map(px))
     return { x: r.x0, y: r.y0, width: r.x1 - r.x0, height: r.y1 - r.y0 }
   }
+  const metres = (clientX: number, clientY: number): Point => {
+    const r = box.current!.getBoundingClientRect()
+    return [(clientX - r.left - width / 2) / scale + cx, (clientY - r.top - height / 2) / scale + cy]
+  }
   const line = (points: Point[]) => points.map((p) => px(p).map((n) => n.toFixed(1)).join(',')).join(' ')
 
   const rooms = map.rooms.filter((r) => r.floor === floor)
@@ -87,9 +102,9 @@ export function FloorMap({ map, floor, heading = [0, -1], focus, route, current,
   const fontSize = scale > 9 ? 15 : 13
 
   return (
-    <div className={compact ? 'floor-map is-compact' : 'floor-map'} ref={box}>
+    <div className={`floor-map${compact ? ' is-compact' : ''}${plan ? ' has-plan' : ''}`} ref={box}>
       {width > 0 && (
-        <svg width={width} height={height} role="img" aria-label={label}>
+        <svg width={width} height={height} role={children ? 'group' : 'img'} aria-label={label}>
           <defs>
             <pattern id="staff" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
               <rect width="7" height="7" className="map-staff" />
@@ -97,6 +112,7 @@ export function FloorMap({ map, floor, heading = [0, -1], focus, route, current,
             </pattern>
           </defs>
           <rect {...rectOf([0, 0, map.size[0], map.size[1]])} className="map-building" />
+          {plan && <image href={plan.src} {...rectOf(plan.rect)} preserveAspectRatio="none" />}
           {rooms.filter((r) => r.kind !== 'open' && r.kind !== 'exit').map((r) => (
             <rect
               key={r.id}
@@ -187,6 +203,7 @@ export function FloorMap({ map, floor, heading = [0, -1], focus, route, current,
               {user.sure ? <path d="M0,-15 L11,11 L0,5 L-11,11 Z" transform={`rotate(${(-user.yaw * 180) / Math.PI - turned(heading)})`} /> : <circle r="16" />}
             </g>
           )}
+          {children?.({ scale, px, metres })}
         </svg>
       )}
     </div>

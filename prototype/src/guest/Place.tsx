@@ -1,18 +1,19 @@
 import { ArrowLeft } from 'lucide-react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { FloorMap } from '../components/FloorMap'
-import { hospital } from '../data/hospital'
 import { findRoom, minutes, whereIs } from '../lib/place'
 import { findRoute, roundMetres } from '../lib/route'
+import { useStore } from '../lib/store'
 
 export function Place() {
   const { id } = useParams()
   const [params] = useSearchParams()
-  const room = findRoom(hospital, id)
-  const here = findRoom(hospital, params.get('tai'))
+  const { map, closed } = useStore()
+  const room = findRoom(map, id)
+  const here = findRoom(map, params.get('tai'))
   if (!room) return <Navigate to="/" replace />
 
-  const result = here && findRoute(hospital, here.id, room.id)
+  const result = here && findRoute(map, here.id, room.id, closed)
   const route = result?.ok ? result.route : undefined
   const same = here?.id === room.id
   const query = `${here ? `tai=${here.id}&` : ''}den=${room.id}`
@@ -26,10 +27,10 @@ export function Place() {
       </Link>
       <div>
         <h1>{room.name}</h1>
-        <p>{whereIs(hospital, room)}</p>
+        <p>{whereIs(map, room)}</p>
       </div>
       <div className="place-map">
-        <FloorMap map={hospital} floor={room.floor} targetId={room.id} route={leg} from={leg?.[0]} label={`${room.name} trên bản đồ tầng ${room.floor}`} />
+        <FloorMap map={map} closed={closed} floor={room.floor} targetId={room.id} route={leg} from={leg?.[0]} label={`${room.name} trên bản đồ tầng ${room.floor}`} />
       </div>
       {route && (
         <p>
@@ -37,6 +38,7 @@ export function Place() {
           {route.floorChanges > 0 && (route.usesStairs ? ', có đi thang bộ' : ', có đi thang máy')}.
         </p>
       )}
+      {result && !result.ok && !same && <p>Hiện chưa có đường từ {here!.name} tới đây vì có lối đang đóng. Hãy hỏi quầy hướng dẫn ở sảnh chính.</p>}
       {same ? (
         <p>Bạn đang ở đúng nơi này rồi.</p>
       ) : (
