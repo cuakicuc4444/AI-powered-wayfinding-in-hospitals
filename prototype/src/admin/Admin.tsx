@@ -49,7 +49,7 @@ export default function Admin() {
           <NavLink to="/quan-tri/phat-hanh">Phát hành{draft && ' (có bản nháp)'}</NavLink>
         </nav>
         <div className="admin-side">
-          <a className="btn" href="/" target="_blank" rel="noreferrer">
+          <a className="btn" href={import.meta.env.BASE_URL} target="_blank" rel="noreferrer">
             Xem như khách
             <ExternalLink size={18} aria-hidden />
           </a>
