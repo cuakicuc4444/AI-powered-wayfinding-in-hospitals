@@ -1,46 +1,49 @@
 # Luồng và màn hình
 
-Phạm vi theo mục 5.1 của [Requirement Engineering](../project-design/03_Requirement_Engineering.md): 2 tầng, 10–20 điểm đến, định vị bằng QR hoặc chọn tay.
+Khách bật camera, giơ điện thoại và đi. Đi đến đâu, chỉ dẫn hiện trên hình đến đó.
 
+> Hướng này khác mục 5.1 của [Requirement Engineering](../project-design/03_Requirement_Engineering.md): ở đó định vị bằng QR là chính, còn chỉ đường AR (NAV-10) xếp P2. **Nhóm cần chốt và sửa lại cho khớp.**
+>
 > Mã G (khách) và A (quản trị) là cách đánh số tạm, chưa đối chiếu được với mindmap có các mã này.
 
 ## Luồng của khách
 
 ```mermaid
 flowchart TD
-  WEB([Mở web]) --> G1[G1 Tìm kiếm]
+  WEB([Mở ứng dụng]) --> G1[G1, G2 Tìm nơi đến]
   QR([Quét QR trên tường]) -->|đã biết vị trí| G1
-  LINK([Link có sẵn điểm đến]) --> G3
-  G1 --> G2[G2 Kết quả]
-  G2 --> G3[G3 Chi tiết điểm đến]
-  G3 -->|chưa biết vị trí| G4[G4 Bạn đang ở đâu]
-  G3 -->|đã quét QR| G5[G5 Xem trước tuyến]
-  G4 --> G5
-  G5 --> G6[G6 Dẫn đường]
-  G6 -->|bị lạc| G4
+  G1 --> G3[G3, G5 Xem nơi đến và tuyến]
+  G3 --> G4[G4 Bật camera, quét không gian]
+  G4 --> G6[G6 Chỉ đường trên hình camera]
+  G6 <--> MAP[Bản đồ lớn]
+  G6 -->|đổi tầng| LIFT[Vào thang, bấm số tầng]
+  LIFT -->|ra khỏi thang, xác nhận tầng| G6
+  G4 -->|không có camera| STEPS[Bản đồ và các bước]
   G6 --> END([Đến nơi])
 ```
 
 | Mã | Màn hình | Người dùng cần làm được | Yêu cầu |
 |---|---|---|---|
-| G1 | Tìm kiếm | Gõ tên hoặc mã phòng; chọn nhanh tiện ích | NAV-01, NAV-13 |
-| G2 | Kết quả | Phân biệt được các nơi trùng tên nhờ tầng và mã | NAV-01 |
-| G3 | Chi tiết điểm đến | Biết đúng nơi cần đến rồi bấm chỉ đường | NAV-05 |
-| G4 | Bạn đang ở đâu | Quét QR hoặc chọn nơi đang đứng | POS-06, POS-09 |
-| G5 | Xem trước tuyến | Biết xa bao nhiêu, có đổi tầng không | ROU-01, ROU-06 |
-| G6 | Dẫn đường | Biết việc cần làm ngay lúc này | NAV-04, NAV-07, NAV-09 |
+| G1, G2 | Tìm nơi đến | Gõ tên, số phòng hoặc từ gần nghĩa, không cần dấu; phân biệt được các nơi trùng tên | NAV-01, NAV-13 |
+| G3, G5 | Xem nơi đến và tuyến | Biết đúng nơi, xa bao nhiêu, có đổi tầng không | NAV-05, ROU-01, ROU-06 |
+| G4 | Quét không gian | Hiểu vì sao cần camera trước khi được hỏi quyền; biết mình đã được định vị | POS-06, POS-09 |
+| G6 | Chỉ đường trên hình camera | Đi theo mũi tên mà không phải bấm gì | NAV-04, NAV-07, NAV-09, NAV-10 |
 
-Quyền riêng tư (SEC-05): xin đồng ý trước khi lưu vị trí trên máy, và xóa được bất cứ lúc nào.
+Quyền riêng tư (SEC-05): hình camera chỉ dùng để xác định vị trí, không lưu lại. Màn hình xin quyền nói rõ điều này, nên sản phẩm thật phải làm đúng như vậy.
 
-### Khi có lỗi
+### Khi có sự cố
 
-| Tình huống | Lối đi tiếp |
-|---|---|
-| Không có kết quả | Gợi ý từ khác, xem tất cả điểm đến |
-| QR không thuộc bệnh viện | Quét lại hoặc chọn tay |
-| Từ chối camera | Chọn tay |
-| Không có đường | Đến quầy hướng dẫn, chọn nơi khác |
-| Lối bị đóng khi đang đi | Xem tuyến mới từ mốc gần nhất |
+| Tình huống | Màn hình hiện | Lối đi tiếp |
+|---|---|---|
+| Từ chối camera hoặc máy không hỗ trợ | Bản đồ và các bước | Bật lại camera |
+| Lia quá nhanh | "Lia chậm lại" | Tự hết |
+| Quá tối | "Hình quá tối" | Tự hết khi hình sáng lại |
+| Mất vị trí | Ẩn mũi tên, giữ chỉ dẫn gần nhất | Lia máy để quét lại |
+| Đi lệch | "Bạn đã đi lệch" | Tự đổi đường |
+| Lối phía trước vừa đóng | "Lối phía trước vừa đóng" | Tự đổi đường |
+| Không còn đường | "Chưa có đường" | Đến quầy hướng dẫn, chọn nơi khác |
+| Không tìm thấy nơi cần đến | Gợi ý thử số phòng | Đến quầy hướng dẫn |
+| Mã QR không có trong bản đồ | Báo mã không dùng được | Vẫn tìm được nơi đến |
 
 ## Luồng của quản trị
 
@@ -62,6 +65,8 @@ flowchart LR
 | A4 | Đóng lối tạm | VEN-04, ROU-02 |
 | A5 | Kiểm tra kết nối, phát hành, quay lại bản trước | MAP-09, MAP-10, MAP-12 |
 
-## Vì sao không có chấm vị trí trực tiếp
+## Điều prototype chưa chứng minh
 
-Đợt này chỉ biết vị trí tại lúc quét mã hoặc chọn tay. Vẽ chấm di chuyển sẽ khiến người dùng tin vào thứ hệ thống không biết (BR-02). Vì vậy người dùng tự xác nhận từng mốc, và có nút "Bị lạc" để đặt lại vị trí.
+Hình camera trong prototype là hành lang 3D mô phỏng, vị trí lúc nào cũng chính xác. Prototype chỉ trả lời câu hỏi "người dùng có hiểu và đi theo được không". Chưa trả lời: định vị bằng camera có đủ chính xác trong bệnh viện đông người không, máy yếu có chạy mượt không, đi 5 phút tốn bao nhiêu pin.
+
+Safari trên iPhone chưa hỗ trợ WebXR. Chạy AR thật trên iPhone cần ứng dụng, App Clip hoặc bộ AR trả phí; PWA thuần không đủ.
