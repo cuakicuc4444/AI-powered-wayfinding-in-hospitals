@@ -1,6 +1,6 @@
 import { ExternalLink, LogOut } from 'lucide-react'
 import { useState } from 'react'
-import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { APP_NAME } from '../data/hospital'
 import { resetAll, useStore } from '../lib/store'
 import { Closures } from './Closures'
@@ -11,8 +11,20 @@ import './Admin.css'
 
 const SESSION = 'medinav-quan-tri'
 
+/** Trình duyệt có thể chặn lưu trữ; khi đó chỉ phải đăng nhập lại sau khi tải trang. */
+function remember(value?: '1' | null) {
+  try {
+    if (value === undefined) return sessionStorage.getItem(SESSION) === '1'
+    if (value) sessionStorage.setItem(SESSION, value)
+    else sessionStorage.removeItem(SESSION)
+  } catch {
+    // Không lưu được thì thôi.
+  }
+  return value === '1'
+}
+
 export default function Admin() {
-  const [signedIn, setSignedIn] = useState(() => sessionStorage.getItem(SESSION) === '1')
+  const [signedIn, setSignedIn] = useState(() => remember())
   const [leaving, setLeaving] = useState(false)
   const { draft, closures } = useStore()
   const { search } = useLocation()
@@ -27,7 +39,7 @@ export default function Admin() {
           type="button"
           className="btn btn-main"
           onClick={() => {
-            sessionStorage.setItem(SESSION, '1')
+            remember('1')
             setSignedIn(true)
           }}
         >
@@ -49,15 +61,21 @@ export default function Admin() {
           <NavLink to="/quan-tri/phat-hanh">Phát hành{draft && ' (có bản nháp)'}</NavLink>
         </nav>
         <div className="admin-side">
-          <a className="btn" href={import.meta.env.BASE_URL} target="_blank" rel="noreferrer">
-            Xem như khách
-            <ExternalLink size={18} aria-hidden />
-          </a>
+          {import.meta.env.MODE === 'artifact' ? (
+            <Link className="btn" to="/">
+              Xem như khách
+            </Link>
+          ) : (
+            <a className="btn" href={import.meta.env.BASE_URL} target="_blank" rel="noreferrer">
+              Xem như khách
+              <ExternalLink size={18} aria-hidden />
+            </a>
+          )}
           <button
             type="button"
             className="btn"
             onClick={() => {
-              sessionStorage.removeItem(SESSION)
+              remember(null)
               setSignedIn(false)
             }}
           >

@@ -87,8 +87,9 @@ function save(change: Partial<State>, log?: string): boolean {
   const state: State = { versions, live, draft, closures, plans, log: entries }
   try {
     globalThis.localStorage?.setItem(KEY, JSON.stringify(state))
-  } catch {
-    return false
+  } catch (error) {
+    // Hết chỗ thì báo; còn trình duyệt chặn lưu trữ thì vẫn chạy, chỉ mất khi tải lại trang.
+    if (error instanceof DOMException && error.name === 'QuotaExceededError') return false
   }
   publish(state)
   return true

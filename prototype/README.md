@@ -9,6 +9,7 @@ npm install
 npm run dev     # http://127.0.0.1:3134
 npm test        # tìm đường, chỉ dẫn, sửa bản đồ, phát hành
 npm run build
+npm run build:artifact   # gom thành một file dist-artifact/index.html để đưa lên Claude Artifact
 ```
 
 ## Cách đi thử

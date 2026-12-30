@@ -133,7 +133,9 @@ export function Home() {
           ))}
         </>
       )}
-      <p className="note">Bản thử. Bệnh viện và số liệu là dữ liệu minh họa.</p>
+      <p className="note">
+        Bản thử. Bệnh viện và số liệu là dữ liệu minh họa. <Link to="/quan-tri">Mở trang quản trị</Link>
+      </p>
     </main>
   )
 }

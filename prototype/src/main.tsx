@@ -2,9 +2,9 @@ import '@fontsource-variable/overpass/wght.css'
 import './styles/tokens.css'
 import './styles/base.css'
 import './guest/pages.css'
-import { lazy, StrictMode, Suspense } from 'react'
+import { lazy, StrictMode, Suspense, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, MemoryRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { CameraPage } from './guest/Camera'
 import { Home } from './guest/Home'
 import { Place } from './guest/Place'
@@ -12,9 +12,13 @@ import { Steps } from './guest/Steps'
 
 const Admin = lazy(() => import('./admin/Admin'))
 
+/** Trong artifact, trang không có đường dẫn riêng nên lịch sử màn hình giữ trong bộ nhớ. */
+const router = (screens: ReactNode) =>
+  import.meta.env.MODE === 'artifact' ? <MemoryRouter>{screens}</MemoryRouter> : <BrowserRouter basename={import.meta.env.BASE_URL}>{screens}</BrowserRouter>
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
+    {router(
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/noi/:id" element={<Place />} />
@@ -29,7 +33,7 @@ createRoot(document.getElementById('root')!).render(
           }
         />
         <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </BrowserRouter>
+      </Routes>,
+    )}
   </StrictMode>,
 )
