@@ -106,7 +106,8 @@
   gap: var(--s2);
 }
 
-.places a {
+.places a,
+.places button {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -118,6 +119,20 @@
   font-size: var(--text-s);
   line-height: 1.35;
   text-decoration: none;
+}
+
+.places button {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  text-align: left;
+}
+
+button.back {
+  border: 0;
+  background: none;
+  padding: 0;
 }
 
 .places strong {

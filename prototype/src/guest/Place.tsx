@@ -39,6 +39,11 @@ export function Place() {
         </p>
       )}
       {result && !result.ok && !same && <p>Hiện chưa có đường từ {here!.name} tới đây vì có lối đang đóng. Hãy hỏi quầy hướng dẫn ở sảnh chính.</p>}
+      {!here && (
+        <p>
+          <Link to="/vi-tri">Cho biết bạn đang ở đâu</Link> để thấy quãng đường từ chỗ bạn.
+        </p>
+      )}
       {same ? (
         <p>Bạn đang ở đúng nơi này rồi.</p>
       ) : (

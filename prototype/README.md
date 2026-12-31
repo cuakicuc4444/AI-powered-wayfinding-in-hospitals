@@ -20,6 +20,15 @@ npm run build:artifact   # gom thành một file dist-artifact/index.html để 
 
 Giả lập quét mã QR: mở `/?tai=thang-may-1`. Vào thẳng một tuyến: `/di?tai=kham-nhi&den=nha-thuoc`. Các mã nằm trong `src/data/hospital.ts`.
 
+## Xác định tầng
+
+- Quét mã QR thì tin ngay.
+- Không có mã: mở `/vi-tri`, gõ số phòng hoặc chọn tầng, rồi xác nhận.
+- Hai nguồn lệch tầng thì hỏi lại. Tầng đã biết hết hiệu lực sau 30 phút hoặc khi vào thang.
+- Ra khỏi thang: xác nhận tầng, hoặc bấm "Tôi đang ở tầng khác".
+
+Luật ở `src/lib/location.ts`. Chưa có cảm biến và nhận diện ảnh; vị trí chỉ lưu trong trình duyệt.
+
 ## Trang quản trị
 
 Mở `/quan-tri`. Để thấy hai bên nối với nhau, mở hai tab trên cùng trình duyệt:

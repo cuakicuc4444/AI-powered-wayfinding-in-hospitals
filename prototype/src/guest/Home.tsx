@@ -1,7 +1,8 @@
 import { ChevronRight, MapPin, Search, X } from 'lucide-react'
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { APP_NAME } from '../data/hospital'
+import { recall, remember } from '../lib/location'
 import { findRoom, whereIs } from '../lib/place'
 import { findRoute, roundMetres } from '../lib/route'
 import { searchRooms } from '../lib/search'
@@ -17,6 +18,12 @@ export function Home() {
   const query = params.get('tim') ?? ''
   const here = findRoom(map, params.get('tai'))
   const badCode = params.has('tai') && !here
+  const [last] = useState(() => findRoom(map, recall()?.roomId))
+
+  // Mã QR mở trang kèm `tai`. Nơi vừa xác nhận tay đã được lưu sẵn nên giữ nguyên nguồn của nó.
+  useEffect(() => {
+    if (here && recall()?.roomId !== here.id) remember({ roomId: here.id, floor: here.floor, source: 'qr', at: Date.now() })
+  }, [here?.id])
   const results = searchRooms(map.rooms, query).filter((r) => r.id !== here?.id)
   const places = map.rooms.filter((r) => r.kind === 'dest' && r.id !== here?.id)
 
@@ -56,6 +63,21 @@ export function Home() {
           <MapPin size={20} aria-hidden />
           <span>
             Bạn đang ở <strong>{here.name}</strong>, tầng {here.floor}
+          </span>
+        </p>
+      )}
+      {!here && (
+        <p className="here">
+          <MapPin size={20} aria-hidden />
+          <span>
+            {last ? (
+              <>
+                Lần trước bạn ở gần <strong>{last.name}</strong>, tầng {last.floor}. <Link to={`/?tai=${last.id}`}>Tôi vẫn ở đó</Link> hoặc{' '}
+                <Link to="/vi-tri">chọn chỗ khác</Link>.
+              </>
+            ) : (
+              <Link to="/vi-tri">Cho biết bạn đang ở đâu</Link>
+            )}
           </span>
         </p>
       )}

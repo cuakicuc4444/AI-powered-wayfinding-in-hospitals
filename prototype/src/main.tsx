@@ -9,6 +9,7 @@ import { CameraPage } from './guest/Camera'
 import { Home } from './guest/Home'
 import { Place } from './guest/Place'
 import { Steps } from './guest/Steps'
+import { Where } from './guest/Where'
 
 const Admin = lazy(() => import('./admin/Admin'))
 
@@ -23,6 +24,7 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/" element={<Home />} />
         <Route path="/noi/:id" element={<Place />} />
         <Route path="/di" element={<CameraPage />} />
+        <Route path="/vi-tri" element={<Where />} />
         <Route path="/cac-buoc" element={<Steps />} />
         <Route
           path="/quan-tri/*"

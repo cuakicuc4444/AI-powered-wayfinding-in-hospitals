@@ -6,6 +6,7 @@ import { Simulator } from '../ar/simulator'
 import { FloorMap } from '../components/FloorMap'
 import { GuideIcon } from '../components/GuideIcon'
 import { closedOn } from '../lib/check'
+import { remember } from '../lib/location'
 import { findRoom, nearest, whereIs } from '../lib/place'
 import { roundMetres } from '../lib/route'
 import { getStore, useStore } from '../lib/store'
@@ -165,6 +166,16 @@ function Live({ map, from, to, onFrom }: { map: MapData; from: string; to: strin
 
   const { phase, progress, pose } = sim
   const walking = phase === 'walk'
+  // Vào thang thì tầng cũ không còn đúng.
+  useEffect(() => {
+    if (phase === 'transfer') remember(null)
+  }, [phase])
+  const arrivedOnFloor = () => {
+    const kind = progress!.next.kind === 'lift' ? 'lift' : 'stairs'
+    sim.ride()
+    const stop = map.rooms.find((r) => r.floor === sim.pose.floor && r.kind === kind)
+    if (stop) remember({ roomId: stop.id, floor: stop.floor, source: 'manual', at: Date.now() })
+  }
   useEffect(() => {
     if (!walking) return
     setSafety(true)
@@ -325,9 +336,12 @@ function Live({ map, from, to, onFrom }: { map: MapData; from: string; to: strin
                 <p>{progress.next.kind === 'lift' ? 'Cất máy khi vào thang. Ra khỏi thang thì giơ máy lên lại.' : 'Cất máy khi đi thang. Đến nơi thì giơ máy lên lại.'}</p>
               </div>
             </div>
-            <button type="button" className="btn btn-main" onClick={() => sim.ride()}>
+            <button type="button" className="btn btn-main" onClick={arrivedOnFloor}>
               Tôi đã đến tầng {progress.next.toFloor}
             </button>
+            <Link className="btn" to={`/vi-tri?den=${target.id}`}>
+              Tôi đang ở tầng khác
+            </Link>
           </section>
         )}
 
