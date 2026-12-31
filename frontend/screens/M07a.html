@@ -35,8 +35,9 @@ document.getElementById('map').addEventListener('bim-ready', (event) => {
     ...(window.Places.chosen() ? route() : {}),
     onEnd: window.Places.clear,
     destinations: { search: (text) => window.matchPlace(text, world.places), route },
-    // Quay lại màn vừa đứng; mở thẳng M07a thì về màn dẫn đường
-    onClose: () => (window.history.length > 1 ? window.history.back() : window.location.assign('M05a.html')),
+    // Quay lại màn vừa đứng; vừa xác nhận vị trí xong thì về xem tuyến hoặc trang chủ; mở thẳng M07a thì về màn dẫn đường
+    onClose: () => (/\/M03e\.html/.test(document.referrer) ? window.location.replace(window.Places.chosen() ? 'M04b.html' : 'M01b.html')
+      : window.history.length > 1 ? window.history.back() : window.location.assign('M05a.html')),
   });
 });
 </script>

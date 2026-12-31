@@ -1,6 +1,6 @@
 # Frontend
 
-Giao diện tĩnh xuất từ bộ thiết kế phong cách B ([design system](../docs/ui-ux/05_Design_system.md)). Chỉ có phần hiển thị và chuyển màn; chưa tìm kiếm, định vị hay chỉ đường thật.
+Giao diện tĩnh xuất từ bộ thiết kế phong cách B ([design system](../docs/ui-ux/05_Design_system.md)). Đây là bản chính của nhóm từ 31/12/2026. Đã có tìm kiếm, quét QR và chỉ đường trên bản đồ mẫu; chấm vị trí lúc dẫn đường vẫn là mô phỏng.
 
 ## Bản đồ 3D
 
@@ -54,6 +54,13 @@ sao tầng 2 thành tầng 3–6, gán lại tên phòng và thêm thang máy.
 - Định vị không chắc tầng, hoặc lệch với tầng đã xác nhận, thì hỏi người dùng chứ không tự đổi (POS-02). Ngưỡng `FLOOR_SURE` là tạm, phải đo thực địa.
 - Chưa biết vị trí mà bấm "Chỉ đường" thì mở M03 trước (luồng F1).
 - Tuyến, quãng đường và các bước đều tính từ nơi đã xác nhận, đi được cả lên lẫn xuống tầng.
+
+### Mã QR
+
+Mỗi mã chứa liên kết `https://<địa chỉ web>/screens/M03e.html?here=<mã nơi>`, ví dụ `?here=1-lift` (mã nơi lấy trong `places.js`). Mã lạ thì mở M03c. Quét xong vẫn hỏi xác nhận.
+
+- Trong app (`scan.js`): dùng `BarcodeDetector` của trình duyệt, có trên Chrome Android. Camera cần HTTPS hoặc localhost.
+- iPhone và máy tính Windows không có bộ đọc này: quét bằng ứng dụng Camera của máy, liên kết mở thẳng màn xác nhận.
 
 Kiểm thử: `node --test tests/frontend/here.test.mjs`.
 

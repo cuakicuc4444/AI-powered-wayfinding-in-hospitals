@@ -20,8 +20,8 @@ function load({ blocked = false } = {}) {
   class FakeDate extends Date { static now() { return clock.now; } }
   // places.js cần document để gắn sự kiện, còn here.js thấy không có document thì chỉ nạp quy tắc
   vm.runInNewContext(placesCode, { window, document: { addEventListener() {} }, sessionStorage: window.sessionStorage, URLSearchParams });
-  vm.runInNewContext(hereCode, { window, Date: FakeDate });
-  return { Here: window.Here, clock, window };
+  vm.runInNewContext(hereCode, { window, Date: FakeDate, URL, URLSearchParams });
+  return { Here: window.Here, Places: window.Places, clock, window };
 }
 
 const { Here } = load();
@@ -82,6 +82,23 @@ test('chọn tay chỉ có hiệu lực sau khi xác nhận', () => {
   app.confirm();
   assert.equal(app.known().place, '1-lift');
   assert.equal(app.known().floor, '1');
+});
+
+test('mã QR hợp lệ cho đúng nơi, mã lạ bị từ chối (POS-06)', () => {
+  const link = 'https://vi-du.vn/app/screens/M03e.html?here=';
+  assert.equal(Here.readCode(`${link}2-lift`), '2-lift');
+  for (const bad of ['', 'xin chào', '1-lift', `${link}khong-co`, link, `${link}1-zoneA`, `${link}1-floor`,
+    'https://vi-du.vn/trang-khac?here=1-lift', 'javascript:alert(1)//M03e.html?here=1-lift']) assert.equal(Here.readCode(bad), null, bad);
+});
+
+test('tìm kiếm: chọn loại thì chữ gõ vào vẫn có hiệu lực', () => {
+  const { Places } = load();
+  const ids = (...args) => Array.from(Places.search(...args), (place) => place.id);
+  assert.deepEqual(ids('zzz', '', 'room'), []);
+  assert.deepEqual(ids('x quang', '', 'room'), ['2-s1']);
+  assert.deepEqual(ids('', '3', 'toilet'), ['3-s2']);
+  assert.equal(ids('', '', 'lift').length, 6);
+  assert.ok(ids('khu b tầng 4', '', '').includes('4-zoneB'));
 });
 
 test('quá 30 phút hoặc rời tầng thì quên vị trí', () => {

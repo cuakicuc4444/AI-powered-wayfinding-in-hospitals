@@ -58,12 +58,28 @@
     put('sessionStorage', 'here-asking', null);
   }
 
+  // Mã QR chứa liên kết …/M03e.html?here=<nơi>. Mã lạ hoặc trỏ tới nơi không có trong danh mục thì trả về null
+  function readCode(text) {
+    let url;
+    try { url = new URL(text); } catch { return null; }
+    if (!/^https?:$/.test(url.protocol) || !url.pathname.endsWith('/M03e.html')) return null;
+    const place = window.Places.byId(url.searchParams.get('here'));
+    return place && !['zone', 'floor'].includes(place.kind) ? place.id : null;
+  }
+
   // Màn sẽ mở sau khi xác nhận xong vị trí
   const setAfter = (screen) => put('sessionStorage', 'here-after', screen);
   const after = () => get('sessionStorage', 'here-after') || 'M01b.html';
 
-  window.Here = { STALE_MS, FLOOR_SURE, fresh, startTracking, track, answer, known, save, forget, pick, asking, confirm, setAfter, after };
+  window.Here = { STALE_MS, FLOOR_SURE, fresh, startTracking, track, answer, known, save, forget, pick, asking, confirm, readCode, setAfter, after };
   if (typeof document === 'undefined') return;   // chạy trong kiểm thử
+
+  // Quét bằng ứng dụng Camera của máy thì mở thẳng M03e.html?here=…
+  if (/\/M03e\.html$/.test(window.location.pathname) && new URLSearchParams(window.location.search).has('here')) {
+    const place = readCode(window.location.href);
+    if (!place) { window.location.replace('M03c.html'); return; }
+    pick(place, 'qr');
+  }
 
   /* ---------- Nút và liên kết ---------- */
   document.addEventListener('click', (event) => {
@@ -76,8 +92,9 @@
       link.href = after();
       confirm();
     }
-    // F1: chưa biết vị trí thì hỏi trước khi xem tuyến. Không lưu được gì thì cho đi tiếp, tránh hỏi mãi
-    if (link.getAttribute('href') === 'M04b.html' && !link.hasAttribute('data-here-confirm') && !known() && setAfter('M04b.html')) {
+    // F1: chưa biết vị trí thì hỏi trước khi xem tuyến hoặc mở camera chỉ đường. Không lưu được gì thì cho đi tiếp, tránh hỏi mãi
+    const screen = link.getAttribute('href');
+    if (['M04b.html', 'M07a.html'].includes(screen) && !link.hasAttribute('data-here-confirm') && !known() && setAfter(screen)) {
       event.preventDefault();
       window.location.assign('M03a.html');
     }
