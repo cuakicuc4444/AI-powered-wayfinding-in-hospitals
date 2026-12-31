@@ -59,8 +59,8 @@
     return all.filter((place) => {
       if ((spoken || floor) && place.floor !== (spoken || floor)) return false;
       if (zone) return place.zone === zone;
-      if (type) return place.type === type;
-      if (!words.length) return floor || spoken ? place.kind !== 'zone' : place.kind !== 'zone' && place.kind !== 'floor';
+      if (type && place.type !== type) return false;
+      if (!words.length) return type ? true : floor || spoken ? place.kind !== 'zone' : place.kind !== 'zone' && place.kind !== 'floor';
       const text = plain([place.name, ...place.keys, TYPES[place.type]].join(' '));
       return words.every((word) => text.includes(word));
     });

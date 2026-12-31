@@ -223,7 +223,7 @@
     sprite.position.set(x, options.y ?? 2.8, z);
     sprite.renderOrder = 10;
     if (options.above) { sprite.center.set(0.5, -0.45); sprite.renderOrder = 12; }   // nhãn nằm ngay trên chấm định vị
-    sprite.userData = { width: canvas.width / 2.5, height: canvas.height / 2.5, tag: options.tag || false, floor, text };
+    sprite.userData = { width: canvas.width / 2.5, height: canvas.height / 2.5, tag: options.tag || false, mine: options.mine, floor, text };
     labels.push(sprite);
     floors[floor].add(sprite);
   }
@@ -283,8 +283,8 @@
   for (const key of LEVELS) {
     label(key, 'Thang bộ', COLOR.brown, STAIR);
     label(key, 'Thang máy A', COLOR.violet, LIFT, { y: 4.4 });
-    const mine = knowsUser && exact && key === here.floor;
-    label(key, `Tầng ${key} · ${mine ? 'Bạn ở đây' : ZONE(key)}`, mine ? COLOR.user : COLOR.teal, [0, D / 2], { tag: true, strong: mine });
+    label(key, `Tầng ${key} · ${ZONE(key)}`, COLOR.teal, [0, D / 2], { tag: true, mine: false });
+    if (knowsUser) label(key, `Tầng ${key} · Bạn ở đây`, COLOR.user, [0, D / 2], { tag: true, strong: true, mine: true });
   }
 
   const sphere = (floor, color, [x, z], radius = 0.9) => {
@@ -295,6 +295,7 @@
   };
   /* Chấm định vị kiểu Google Maps: vòng sai số nhấp nháy, quạt chỉ hướng và chấm xanh viền trắng */
   let halo = null;
+  let userFloor = knowsUser && exact ? here.floor : null;   // tầng có nhãn "Bạn ở đây" khi xem cả tòa
   let me = null;
   function locationDot(floor, [x, z], accuracy) {
     const flat = (geometry, opacity) => {
@@ -340,6 +341,7 @@
           if (item.userData.floor !== undefined) item.userData.floor = key;
           if (item.parent !== floors[key]) floors[key].add(item);
         }
+        if (userFloor !== key) { userFloor = key; showLabels(); }
         if (toward) cone.rotation.y = Math.atan2(-(toward[1] - pz), toward[0] - px) - facing;
       },
     };
@@ -473,6 +475,14 @@
     controls.update();
   }
 
+  function showLabels() {
+    labels.forEach((sprite) => {
+      const { tag, mine, floor, text } = sprite.userData;
+      sprite.visible = shown === 'building' ? tag && mine === (floor === userFloor)
+        : !tag && (shown !== 'route' || /Bạn ở đây|Thang máy/.test(text ?? '') || text === goal.name || floor === here.floor);
+    });
+  }
+
   function update() {
     const upper = Number(goal.floor) > Number(origin.floor) ? goal.floor : origin.floor;
     LEVELS.forEach((key, i) => {
@@ -487,10 +497,7 @@
     shaft.visible = shown === 'building' || shown === 'route';
     shaft.scale.y = tall;
     shaft.position.y = tall / 2;
-    labels.forEach((sprite) => {
-      const { tag, floor } = sprite.userData;
-      sprite.visible = shown === 'building' ? tag : !tag && (shown !== 'route' || /Bạn ở đây|Thang máy/.test(sprite.userData.text ?? '') || sprite.userData.text === goal.name || floor === here.floor);
-    });
+    showLabels();
     screen.querySelectorAll('[data-floor]:not(#map)').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.floor === shown)));
     screen.querySelectorAll('[data-action="ceiling"]').forEach((button) => button.setAttribute('aria-pressed', String(showCeiling)));
     frame();
