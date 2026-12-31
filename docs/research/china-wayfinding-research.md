@@ -31,7 +31,7 @@
 | Hợp đồng | Triển khai trong 3 tháng, bảo trì 3 năm, trả 30% rồi 60% rồi 10% |
 
 - Hồ sơ không ghi ngân sách, không nêu cách đo "cỡ cm" khi nghiệm thu, và phần kỹ thuật không có yêu cầu cho người khuyết tật.
-- MediNav trong 4 tuần không nhắm mức này. Dùng bảng này để thấy phần quản trị (mạng đường, điểm đến) là yêu cầu thật, không phải việc phụ.
+- MediNav trong đợt đầu không nhắm mức này. Dùng bảng này để thấy phần quản trị (mạng đường, điểm đến) là yêu cầu thật, không phải việc phụ.
 
 Nguồn: [thông báo](http://www.shchildren.com.cn/contents/641/12044.html), [hồ sơ mời thầu (.doc)](https://www.shchildren.com.cn/uploadfiles/oaftp/2026090117300971796257924.doc).
 

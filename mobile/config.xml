@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<widget id="com.wayfinding.iademo" version="0.1.0" xmlns="http://www.w3.org/ns/widgets">
+    <name>IA Demo</name>
+    <description>Demo định vị trong nhà bằng IndoorAtlas</description>
+    <content src="index.html" />
+    <plugin name="cordova-plugin-indooratlas" spec="git+https://github.com/IndoorAtlas/cordova-plugin.git" />
+</widget>

@@ -81,15 +81,15 @@ docs/
 
 ## 6. Lộ trình
 
-**Nguồn lực:** 2–3 người, 4 tuần. Phạm vi: một khu, 2 tầng, 10–20 điểm đến, mobile web dạng PWA cho iOS và Android.
+**Nguồn lực:** 2–3 người. Phạm vi: một khu, 2 tầng, 10–20 điểm đến, mobile web dạng PWA cho iOS và Android.
 
 - [x] Nghiên cứu đối thủ, định vị, xác định tầng.
 - [x] Proof of Concept nhận diện địa điểm bằng ảnh trên CPU/GPU.
 - [x] Bản dự thảo tài liệu thiết kế.
-- [ ] Tuần 1: chốt phạm vi, địa điểm, data model, khung API và web.
-- [ ] Tuần 2: bản đồ, POI, navigation graph.
-- [ ] Tuần 3: tìm kiếm, định tuyến, chỉ dẫn, QR.
-- [ ] Tuần 4: kiểm thử thực địa, demo, bàn giao.
+- [ ] Chốt phạm vi, địa điểm, data model, khung API và web.
+- [ ] Bản đồ, POI, navigation graph.
+- [ ] Tìm kiếm, định tuyến, chỉ dẫn, QR.
+- [ ] Kiểm thử thực địa, demo, bàn giao.
 
 Các phần còn lại (app native, BIM/CAD, SDK định vị, 3D/AR, nền tảng nhiều địa điểm) làm sau đợt này, chưa lên lịch.
 

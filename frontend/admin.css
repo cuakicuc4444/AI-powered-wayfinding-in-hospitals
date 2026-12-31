@@ -1,0 +1,47 @@
+/* Responsive cho màn quản trị (A, Q, K, X).
+   Các màn dùng style inline khổ 1280x800 nên ở đây phải ghi đè bằng !important. */
+
+/* Máy tính: khung co theo cửa sổ, không cuộn ngang */
+body > div[style*="width:1280px"] { width: 100% !important; max-width: 1280px; height: auto !important; min-height: 800px; }
+div[style*="width:360px"] { box-sizing: border-box; max-width: calc(100% - 24px); }
+body > div[style*="width:1280px"] { display: flex; flex-direction: column; }
+body > div[style*="width:1280px"] > div { flex: 1 0 auto; }
+
+/* Máy tính cửa sổ hẹp và điện thoại: xếp các khối từ trên xuống */
+@media (max-width: 900px) {
+  body { padding: 52px 0 0; }
+  body > div[style*="width:1280px"] { min-height: calc(100vh - 52px); overflow: visible !important; box-shadow: none; }
+  body > div > div { flex-direction: column !important; height: auto !important; }
+
+  /* Menu bên trái thành thanh ngang, vuốt để xem thêm */
+  div[style*="width:220px"] { width: 100% !important; box-sizing: border-box; flex-direction: row !important; overflow-x: auto; }
+  div[style*="width:220px"] > * { flex: none; white-space: nowrap; }
+
+  body > div div[style*="flex-direction:row"]:not([style*="width:220px"]):not([style*="border-bottom"]) { flex-wrap: wrap; }
+  body > div div[style*="flex:1"] { flex: 1 1 auto !important; height: auto !important; min-width: 0; }
+  div[style*="width:300px"], div[style*="width:260px"] { width: 100% !important; box-sizing: border-box; }
+  /* Lưới thẻ còn 2 cột; hàng của bảng (có đường kẻ dưới) giữ nguyên số cột */
+  div[style*="grid-template-columns"]:not([style*="border-bottom"]) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  div[style*="grid-template-columns"][style*="border-bottom"] { gap: 8px !important; overflow-wrap: anywhere; }
+  svg[role="img"] { height: auto !important; }
+  div[style*="dashed"] { min-height: 260px; }
+  div[style*="width:220px"] { align-items: center; }
+}
+
+/* Khung bản đồ 3D: giữ chiều cao khi các khối xếp từ trên xuống */
+#map canvas { display: block; touch-action: none; }
+div:has(> #map) { position: relative; min-height: 560px !important; }
+@media (max-width: 900px) { div:has(> #map) { min-height: 340px !important; } }
+.tool-panel { display: flex; flex-direction: column; gap: 10px; }
+.tool-panel[hidden], .tool-panel fieldset[hidden] { display: none !important; }
+.tool-panel h2, .tool-panel p { margin: 0; }
+.tool-panel fieldset { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; border: 0; }
+.tool-panel label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.tool-panel input, .tool-panel textarea, .tool-panel select { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 14px; border: 1px solid #cfdfd9; border-radius: 16px; background: #fff; font: 600 15px Nunito, system-ui, sans-serif; }
+.tool-panel fieldset div { display: flex; gap: 8px; }
+.tool-panel button { min-height: 44px; padding: 8px 14px; border: 1px solid #cfdfd9; border-radius: 14px; background: #fff; font: 700 14px Nunito, system-ui, sans-serif; cursor: pointer; }
+.tool-panel button[type="submit"] { flex: 1; border: 0; background: #0f6e66; color: #fff; }
+.tool-panel ul { margin: 0; padding: 0; list-style: none; }
+.tool-panel li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #cfdfd9; }
+.tool-panel li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tool-panel li small { display: block; color: #475a56; }

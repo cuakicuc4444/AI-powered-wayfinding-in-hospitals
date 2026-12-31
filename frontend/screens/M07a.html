@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M07 Chế độ AR</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="../preview.css">
+<link rel="stylesheet" href="../app.css">
+</head>
+<body>
+<a class="to-index" href="../muc-luc.html">Mục lục</a>
+<div class="phone">
+<div id="map" data-mode="drive" role="img" aria-label="Cảnh 3D phía trước" style="position:absolute;inset:0"></div>
+</div>
+<script src="../prefs.js"></script>
+<script src="../places.js"></script>
+<script src="../i18n.js"></script>
+<script src="../bim-data.js"></script>
+<script src="../voice.js"></script>
+<script src="../ar.js"></script>
+<script src="../bim-drive.js"></script>
+<script src="../bim.js"></script>
+<script>
+document.getElementById('map').addEventListener('bim-ready', (event) => {
+  const world = event.detail;
+  const route = (found) => {
+    if (found) window.Places.choose(found.id);
+    const stage = window.createIndoorStage(world, found);
+    return { steps: stage.steps, stage, place: `Đến ${(found || world.place).name}`, speed: window.Prefs.pace };
+  };
+  window.openAR({
+    // Chưa chọn nơi đến thì chế độ camera đứng yên và hỏi
+    ...(window.Places.chosen() ? route() : {}),
+    onEnd: window.Places.clear,
+    destinations: { search: (text) => window.matchPlace(text, world.places), route },
+    // Quay lại màn vừa đứng; mở thẳng M07a thì về màn dẫn đường
+    onClose: () => (window.history.length > 1 ? window.history.back() : window.location.assign('M05a.html')),
+  });
+});
+</script>
+<script src="../auth.js"></script>
+</body>
+</html>

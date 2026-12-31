@@ -59,7 +59,7 @@ Quy tắc đi kèm:
 - Mọi người dùng, gồm cả khách, được xóa lịch sử vị trí của chính mình.
 - Máy chủ kiểm quyền ở từng API; ẩn nút trên giao diện là chưa đủ.
 
-**Đợt 4 tuần:** chỉ có R01 và một tài khoản quản trị được cấp R03, R04, R05; vì một người giữ cả ba nên chưa có duyệt chéo.
+**Đợt đầu:** chỉ có R01 và một tài khoản quản trị được cấp R03, R04, R05; vì một người giữ cả ba nên chưa có duyệt chéo.
 
 ## 2. Functional requirements
 
@@ -234,11 +234,11 @@ flowchart LR
 | US-11 | UC-08 | Là chủ địa điểm, tôi muốn xem từ khóa tìm thất bại để bổ sung bản đồ. | P1 | ANA-02 | Sự kiện ẩn danh |
 | US-12 | UC-09 | Là nhà phát triển, tôi muốn gọi Routing API để gắn chỉ đường vào app của tôi. | P0 | DEV-01 | API key |
 
-### 5.1. Phạm vi đợt 4 tuần (2–3 người)
+### 5.1. Phạm vi đợt đầu (2–3 người)
 
-Ưu tiên P0 trong mục 2 là mức MVP của sản phẩm. Đợt 4 tuần chỉ làm phần sau, ở quy mô một khu, 2 tầng, 10–20 điểm đến, một tenant.
+Ưu tiên P0 trong mục 2 là mức MVP của sản phẩm. Đợt đầu chỉ làm phần sau, ở quy mô một khu, 2 tầng, 10–20 điểm đến, một tenant.
 
-| Nhóm | Làm trong 4 tuần | P0 để sau |
+| Nhóm | Làm trong đợt đầu | P0 để sau |
 |---|---|---|
 | NAV | 01, 04, 05, 07, 09 (chữ và hình), 13 | Giọng nói của NAV-09 |
 | POS | 06 (QR), 09 (interface, một provider QR/chọn tay) | — |

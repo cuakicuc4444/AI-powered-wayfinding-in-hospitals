@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M02 Chi tiết địa điểm</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="../preview.css">
+<link rel="stylesheet" href="../app.css">
+</head>
+<body>
+<a class="to-index" href="../muc-luc.html">Mục lục</a>
+<div class="phone">
+<div id="map" data-mode="place" data-top="90" data-bottom="340" role="img" aria-label="Bản đồ 3D tòa nhà"></div>
+<div class="overlay-top"><div class="card row" style="padding:8px"><a class="btn icon" href="M02a.html" aria-label="Quay lại"><svg aria-hidden="true" viewBox="0 0 24 24" ><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a><p class="grow" style="font-weight:800" data-dest="name"></p></div></div>
+<div class="seg floorbar" style="bottom:280px"><button type="button" data-floor="building" aria-pressed="false" aria-label="Tòa">Tòa</button><button type="button" data-floor="B1" aria-pressed="false" aria-label="Tầng B1">B1</button><button type="button" data-floor="1" aria-pressed="false" aria-label="Tầng 1">1</button><button type="button" data-floor="2" aria-pressed="false" aria-label="Tầng 2">2</button><button type="button" data-floor="3" aria-pressed="false" aria-label="Tầng 3">3</button><button type="button" data-floor="4" aria-pressed="false" aria-label="Tầng 4">4</button><button type="button" data-floor="5" aria-pressed="false" aria-label="Tầng 5">5</button></div>
+<div class="controls right" style="bottom:340px">
+<button type="button" class="tool" data-action="ceiling" aria-pressed="false">Trần</button>
+<button type="button" class="round" data-action="recenter" aria-label="Về góc nhìn ban đầu"><svg aria-hidden="true" viewBox="0 0 24 24" ><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+</div>
+<div class="controls left" style="bottom:340px">
+<div class="seg"><button type="button" data-view="2d" aria-pressed="false">2D</button><button type="button" data-view="3d" aria-pressed="true">3D</button></div>
+</div>
+<div class="sheet">
+<div class="grip"></div>
+<div><p class="muted" data-dest="shared"></p><h1 data-dest="name"></h1><p class="muted" data-dest="where"></p></div><a class="btn primary" href="M04b.html">Chỉ đường</a><button type="button" data-action="share-place">Chia sẻ điểm đến</button><a class="btn" href="outdoor.html#directions,benhvien">Đi từ ngoài đường đến đây</a><a class="btn" href="M08a.html">Thêm điểm dừng</a>
+</div>
+</div>
+<script src="../prefs.js"></script>
+<script src="../places.js"></script>
+<script src="../share.js"></script>
+<script src="../ar.js"></script>
+<script src="../bim-drive.js"></script>
+<script src="../dest-ui.js"></script>
+<script src="../i18n.js"></script>
+<script src="../bim-data.js"></script>
+<script src="../bim.js"></script>
+<script src="../ui.js"></script>
+<script src="../auth.js"></script>
+</body>
+</html>

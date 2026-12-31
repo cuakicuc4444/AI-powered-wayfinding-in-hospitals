@@ -60,11 +60,11 @@ Không cam kết dưới 1 m trên mọi tòa nhà.
 ## 7. Kinh doanh
 B2B2C kết hợp nền tảng API: Venue SaaS, Navigation API/SDK, Mapping-as-a-Service, gói định vị chính xác cao. Không công bố phủ sóng địa điểm chưa có bản đồ xác minh.
 
-## 8. Kế hoạch 4 tuần (2–3 người)
+## 8. Kế hoạch đợt đầu (2–3 người)
 
 **Phạm vi đợt này:** một khu trong một tòa nhà, 2 tầng, 10–20 điểm đến, chạy trên mobile web dạng PWA (iOS và Android, thêm được vào màn hình chính, không bắt buộc cài). Danh sách yêu cầu ở mục 5.1 của tài liệu 03.
 
-| Tuần | Đầu ra |
+| Bước | Đầu ra |
 |---|---|
 | 1 | Duyệt phạm vi và công nghệ; chọn địa điểm, xin quyền khảo sát; chốt data model; dựng khung API và web. |
 | 2 | Nhập mặt bằng PDF/ảnh, căn tầng, tạo POI và navigation graph; công cụ sửa và kiểm topology tối thiểu. |
@@ -76,7 +76,7 @@ Phân vai đề xuất: Backend/dữ liệu (DB, routing, API), Frontend (web, b
 **Để sau đợt này (chưa lên lịch):** app iOS/Android, nhập BIM/CAD, SDK định vị, 3D và AR, dẫn đường ngoài trời, nhiều tenant, Developer Platform, analytics, pilot thương mại và mở rộng.
 
 ## 9. Cần xác nhận
-- D01 Phạm vi đợt 4 tuần ở mục 8 (nguồn lực đã chốt: 2–3 người, 4 tuần).
+- D01 Phạm vi đợt đầu ở mục 8 (nguồn lực đã chốt: 2–3 người).
 - D02 Địa điểm pilot, quyền khảo sát, người duyệt tuyến.
 - D03 Ngưỡng KPI.
 - D04 Công nghệ: .NET/Azure theo tài liệu nguồn, thay cho Python/FastAPI của bản cũ; nhóm đã quen công nghệ nào.

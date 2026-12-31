@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>IA Demo</title>
+  <style>
+    body { margin: 0; padding: 48px 20px; font-family: system-ui, sans-serif; }
+    dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; }
+    dt { font-weight: 700; }
+    dd { margin: 0; }
+    button { width: 100%; min-height: 48px; margin-top: 8px; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <h1>Demo IndoorAtlas</h1>
+  <p id="status">Đang khởi động…</p>
+  <dl>
+    <dt>Tầng</dt><dd id="floor">–</dd>
+    <dt>Độ chắc về tầng</dt><dd id="floorCertainty">–</dd>
+    <dt>Sai số (m)</dt><dd id="accuracy">–</dd>
+    <dt>Vĩ độ</dt><dd id="latitude">–</dd>
+    <dt>Kinh độ</dt><dd id="longitude">–</dd>
+    <dt>Toà nhà</dt><dd id="venue">–</dd>
+    <dt>Mặt bằng</dt><dd id="floorPlan">–</dd>
+  </dl>
+  <button id="start" disabled>Bắt đầu định vị</button>
+  <button id="stop" disabled>Dừng</button>
+  <p><a href="app/screens/M01a.html">Mở giao diện bản đồ</a></p>
+
+  <script src="cordova.js"></script>
+  <script src="js/api-keys.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

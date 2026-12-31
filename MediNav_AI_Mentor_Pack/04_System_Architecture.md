@@ -16,7 +16,7 @@ Cloud-native, API-first, event-driven. Bắt đầu bằng **modular monolith** 
 
 Ba vấn đề tách riêng: **3D rendering** (vẽ), **positioning** (đang ở đâu), **routing** (đi lối nào).
 
-**Đợt 4 tuần** chỉ dựng phần lõi: mobile web dạng PWA → một API ASP.NET Core → PostgreSQL + PostGIS, định vị bằng QR hoặc chọn tay. Các phần còn lại trong tài liệu này (app native, worker, Redis, queue, CDN, SDK định vị) là kiến trúc đích, làm sau.
+**Đợt đầu** chỉ dựng phần lõi: mobile web dạng PWA → một API ASP.NET Core → PostgreSQL + PostGIS, định vị bằng QR hoặc chọn tay. Các phần còn lại trong tài liệu này (app native, worker, Redis, queue, CDN, SDK định vị) là kiến trúc đích, làm sau.
 
 ## 2. C4 Level 1 — System context
 

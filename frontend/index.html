@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OmniNav AI · Đăng nhập</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&amp;display=swap">
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; font: 600 15px/1.5 Nunito, system-ui, sans-serif; color: #1f2d2b; background: #dfeee9; }
+  main { width: 100%; max-width: 420px; padding: 24px; border-radius: 28px; background: #fbf9f4; box-shadow: 0 8px 32px rgba(20,30,30,.15); }
+  h1 { margin: 0 0 4px; font-size: 26px; color: #0f6e66; }
+  h2 { margin: 20px 0 8px; font-size: 15px; }
+  p { margin: 0 0 12px; color: #475a56; }
+  label { display: block; margin-bottom: 10px; font-size: 13px; color: #475a56; }
+  input { width: 100%; min-height: 48px; margin-top: 4px; padding: 0 14px; border: 1px solid #cfdfd9; border-radius: 14px; font: inherit; color: #1f2d2b; background: #fff; }
+  button, .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 8px 16px; border: 1px solid #cfdfd9; border-radius: 16px; background: #fff; font: 800 15px Nunito, system-ui, sans-serif; color: #1f2d2b; text-decoration: none; cursor: pointer; }
+  .primary { border-color: #0f6e66; background: #0f6e66; color: #fff; }
+  .tabs { display: flex; gap: 8px; margin: 12px 0 16px; }
+  .tabs button[aria-selected="true"] { background: #dcefea; border-color: #0f6e66; color: #0f6e66; }
+  .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .roles button { font-size: 13px; }
+  .stack { display: flex; flex-direction: column; gap: 8px; }
+  .error { min-height: 22px; margin: 0 0 8px; color: #b3261e; }
+  small { display: block; margin-top: 12px; color: #475a56; }
+  footer { margin-top: 16px; text-align: center; font-size: 13px; }
+  a { color: #0f6e66; }
+</style>
+</head>
+<body>
+<main>
+  <h1>OmniNav AI</h1>
+  <p>Chỉ đường đến mọi nơi và trong mọi tòa nhà.</p>
+
+  <section id="welcome">
+    <button type="button" class="primary" data-guest>Tiếp tục với tư cách khách</button>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="login" aria-selected="true">Đăng nhập</button>
+      <button type="button" role="tab" data-tab="register" aria-selected="false">Đăng ký</button>
+    </div>
+
+    <form id="login" novalidate>
+      <label>Tên đăng nhập<input name="username" autocomplete="username" required></label>
+      <label>Mật khẩu<input name="password" type="password" autocomplete="off" required></label>
+      <p class="error" role="alert"></p>
+      <button class="primary">Đăng nhập</button>
+      <h2>Tài khoản mẫu theo vai trò</h2>
+      <div class="roles" id="demo"></div>
+    </form>
+
+    <form id="register" novalidate hidden>
+      <label>Họ tên<input name="name" autocomplete="name" required></label>
+      <label>Tên đăng nhập<input name="username" autocomplete="username" required></label>
+      <label>Mật khẩu (từ 8 ký tự)<input name="password" type="password" autocomplete="off" required></label>
+      <label>Nhập lại mật khẩu<input name="again" type="password" autocomplete="off" required></label>
+      <p class="error" role="alert"></p>
+      <button class="primary">Tạo tài khoản</button>
+      <small>Tài khoản mới có quyền như khách. Quyền nhân viên và quản trị do quản trị tổ chức cấp.</small>
+    </form>
+    <small>Đây là bản mẫu: đừng nhập mật khẩu thật. Mật khẩu không được lưu.</small>
+  </section>
+
+  <section id="signed" hidden>
+    <p id="who"></p>
+    <div class="stack">
+      <a class="btn primary" id="enter">Vào ứng dụng</a>
+      <a class="btn" id="outside" href="screens/outdoor.html">Chỉ đường từ ngoài đường</a>
+      <button type="button" data-signout>Đăng xuất</button>
+    </div>
+  </section>
+
+  <footer><a href="muc-luc.html">Mục lục các màn (dành cho nhóm thiết kế)</a></footer>
+</main>
+
+<script src="auth.js"></script>
+<script>
+(function () {
+  const { ROLES } = window.Auth;
+  const find = (selector) => document.querySelector(selector);
+  const DEMO = { R02: 'nhanvien', R03: 'bando', R04: 'quanly', R05: 'quantri', R06: 'vanhanh', R07: 'tichhop' };
+
+  function showSigned() {
+    const session = window.Auth.session();
+    const role = session && ROLES[session.role];
+    find('#welcome').hidden = Boolean(role);
+    find('#signed').hidden = !role;
+    if (!role) return;
+    find('#who').textContent = `Xin chào ${session.name}. Vai trò: ${session.role} ${role.name}.`;
+    find('#enter').href = role.home;
+    find('#outside').hidden = !window.Auth.allowed('outdoor', session.role);
+  }
+
+  function enter(name, role) {
+    window.Auth.signIn(name, role);
+    window.location.href = ROLES[role].home;
+  }
+
+  find('#demo').innerHTML = Object.keys(DEMO).map((role) => `<button type="button" data-demo="${role}">${ROLES[role].name}</button>`).join('');
+
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if ('guest' in button.dataset) enter('Khách', 'R01');
+    if (button.dataset.demo) enter(DEMO[button.dataset.demo], button.dataset.demo);
+    if ('signout' in button.dataset) { window.Auth.signOut(); showSigned(); }
+    if (button.dataset.tab) {
+      document.querySelectorAll('[data-tab]').forEach((tab) => tab.setAttribute('aria-selected', String(tab === button)));
+      find('#login').hidden = button.dataset.tab !== 'login';
+      find('#register').hidden = button.dataset.tab !== 'register';
+    }
+  });
+
+  const fail = (form, message) => { form.querySelector('.error').textContent = message; };
+
+  find('#login').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const form = event.target;
+    const username = form.username.value.trim().toLowerCase();
+    if (!username || !form.password.value) return fail(form, 'Hãy nhập tên đăng nhập và mật khẩu.');
+    const demo = Object.keys(DEMO).find((role) => DEMO[role] === username);
+    const account = window.Auth.accounts().find((item) => item.username === username);
+    if (!demo && !account) return fail(form, 'Sai tên đăng nhập hoặc mật khẩu.');
+    return enter(account ? account.name : username, demo || 'R01');
+  });
+
+  find('#register').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const form = event.target;
+    const name = form.elements.name.value.trim();
+    const username = form.username.value.trim().toLowerCase();
+    if (!name || !username) return fail(form, 'Hãy nhập họ tên và tên đăng nhập.');
+    if (form.password.value.length < 8) return fail(form, 'Mật khẩu cần ít nhất 8 ký tự.');
+    if (form.password.value !== form.again.value) return fail(form, 'Hai mật khẩu chưa khớp.');
+    const taken = Object.values(DEMO).includes(username) || window.Auth.accounts().some((item) => item.username === username);
+    if (taken) return fail(form, 'Tên đăng nhập đã có người dùng.');
+    window.Auth.register({ username, name });
+    return enter(name, 'R01');
+  });
+
+  showSigned();
+})();
+</script>
+<script>try { sessionStorage.removeItem('destination'); } catch {}</script>
+<script src="locate.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M01 Trang chủ · chưa biết vị trí</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="../preview.css">
+<link rel="stylesheet" href="../app.css">
+</head>
+<body>
+<a class="to-index" href="../muc-luc.html">Mục lục</a>
+<div class="phone">
+<div id="map" data-mode="unknown" data-top="130" data-bottom="372" role="img" aria-label="Bản đồ 3D tòa nhà"></div>
+<div class="overlay-top">
+<a class="card search" href="M02a.html"><svg aria-hidden="true" viewBox="0 0 24 24" ><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Bạn muốn đến đâu?</span><b><svg aria-hidden="true" viewBox="0 0 24 24" ><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 14v6h-6"/></svg></b></a>
+<div class="chips"><a href="outdoor.html">Ngoài đường</a><a href="M02a.html?type=toilet"><svg aria-hidden="true" viewBox="0 0 24 24" ><circle cx="8" cy="5" r="2"/><path d="M8 9v11M5 10h6M16 9v11M13 16h6l-3-7z"/><circle cx="16" cy="5" r="2"/></svg>Nhà vệ sinh</a><a href="M02a.html?type=lift"><svg aria-hidden="true" viewBox="0 0 24 24" ><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 10l3-3 3 3M9 14l3 3 3-3"/></svg>Thang máy</a><a href="M02a.html?type=exit"><svg aria-hidden="true" viewBox="0 0 24 24" ><path d="M13 4H5v16h8M10 12h10M17 9l3 3-3 3"/></svg>Lối ra</a><a href="M02a.html?type=counter"><svg aria-hidden="true" viewBox="0 0 24 24" ><path d="M3 11h18M5 11v8M19 11v8M8 11V7h8v4"/></svg>Quầy</a></div>
+</div>
+<div class="seg floorbar" style="bottom:326px"><button type="button" data-floor="building" aria-pressed="false" aria-label="Tòa">Tòa</button><button type="button" data-floor="B1" aria-pressed="false" aria-label="Tầng B1">B1</button><button type="button" data-floor="1" aria-pressed="false" aria-label="Tầng 1">1</button><button type="button" data-floor="2" aria-pressed="false" aria-label="Tầng 2">2</button><button type="button" data-floor="3" aria-pressed="false" aria-label="Tầng 3">3</button><button type="button" data-floor="4" aria-pressed="false" aria-label="Tầng 4">4</button><button type="button" data-floor="5" aria-pressed="false" aria-label="Tầng 5">5</button></div>
+<div class="controls right" style="bottom:386px">
+<button type="button" class="tool" data-action="ceiling" aria-pressed="false">Trần</button>
+<button type="button" class="round" data-action="recenter" aria-label="Về góc nhìn ban đầu"><svg aria-hidden="true" viewBox="0 0 24 24" ><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+</div>
+<div class="controls left" style="bottom:386px">
+<div class="seg"><button type="button" data-view="2d" aria-pressed="false">2D</button><button type="button" data-view="3d" aria-pressed="true">3D</button></div>
+</div>
+<a class="cam-entry" href="M07a.html" style="top:158px" aria-label="Chỉ đường bằng camera"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></a>
+<div class="sheet">
+<div class="grip"></div>
+<div class="row">
+<div class="grow"><span class="badge">Vị trí ước chừng</span><h1 style="margin-top:6px">Quét mã QR gần nhất</h1><p class="muted">Để chỉ đường từ chỗ bạn đứng</p></div>
+<a class="btn primary" href="M03a.html"><svg aria-hidden="true" viewBox="0 0 24 24" ><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 14v6h-6"/></svg>Quét QR</a>
+</div>
+<h2>Gần bạn</h2>
+<div class="near"><a href="M02b.html?to=1-reception"><span class="tile teal"><svg aria-hidden="true" viewBox="0 0 24 24" ><path d="M3 11h18M5 11v8M19 11v8M8 11V7h8v4"/></svg></span>Quầy tiếp đón<span class="muted">8 m · 1 phút</span></a><a href="M02b.html?to=1-lift"><span class="tile violet"><svg aria-hidden="true" viewBox="0 0 24 24" ><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 10l3-3 3 3M9 14l3 3 3-3"/></svg></span>Thang máy A<span class="muted">18 m · 1 phút</span></a><a href="M02b.html?to=1-toilet"><span class="tile blue"><svg aria-hidden="true" viewBox="0 0 24 24" ><circle cx="8" cy="5" r="2"/><path d="M8 9v11M5 10h6M16 9v11M13 16h6l-3-7z"/><circle cx="16" cy="5" r="2"/></svg></span>Nhà vệ sinh<span class="muted">21 m · 1 phút</span></a></div>
+<nav class="nav"><a href="M01b.html" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" ><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>Bản đồ</a><a href="M02a.html"><svg aria-hidden="true" viewBox="0 0 24 24" ><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Tìm kiếm</a><a href="M09a.html"><svg aria-hidden="true" viewBox="0 0 24 24" ><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/></svg>Cài đặt</a></nav>
+</div>
+</div>
+<script src="../prefs.js"></script>
+<script src="../places.js"></script>
+<script src="../i18n.js"></script>
+<script src="../bim-data.js"></script>
+<script src="../bim.js"></script>
+<script src="../positioning.js"></script>
+<script src="../ui.js"></script>
+<script src="../auth.js"></script>
+<script>try { sessionStorage.removeItem('destination'); } catch {}</script>
+<script src="../locate.js"></script>
+</body>
+</html>

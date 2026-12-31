@@ -1,7 +1,7 @@
 <!-- md-style -->
 # Chỉ đường trong bệnh viện: thế giới đã làm gì
 
-> **Cập nhật 30/12/2026:** dự án chuyển sang nền tảng 3D trong nhà và ngoài trời cho nhiều loại địa điểm, có app iOS/Android (xem [Brief](../project-design/02_Project_Brief.md)). Mục đề xuất bên dưới viết cho phạm vi 4 tuần, chỉ web; số liệu khảo sát vẫn dùng được. Tên MediNav là tên cũ.
+> **Cập nhật 30/12/2026:** dự án chuyển sang nền tảng 3D trong nhà và ngoài trời cho nhiều loại địa điểm, có app iOS/Android (xem [Brief](../project-design/02_Project_Brief.md)). Mục đề xuất bên dưới viết cho phạm vi đợt đầu, chỉ web; số liệu khảo sát vẫn dùng được. Tên MediNav là tên cũ.
 
 > Ý tưởng của MediNav đã có sản phẩm thật, kể cả ở Việt Nam, nên nhóm cần chọn điểm khác biệt trước khi làm tiếp.
 
@@ -39,7 +39,7 @@ Tra cứu ngày 24/12/2026. Số liệu do nhà cung cấp tự công bố đư�
 |---|---|---|---|
 | [UNav](https://arxiv.org/abs/2209.11336), NYU | Dẫn đường cho người khiếm thị bằng camera, không cần hạ tầng | Sai số dưới 1 m, thử ở môi trường bệnh viện | Mới đọc đoạn trích, chưa mở được bài |
 | [Rahimi và cộng sự, 2025](https://arxiv.org/abs/2508.08120) | ResNet-50 nhận mốc, LLM đọc mặt bằng để chỉ đường | Nhận mốc 96%, chỉ dẫn đúng 75% | Một hành lang văn phòng |
-| [OpenFLAME](https://arxiv.org/abs/2510.03915) | Ghép nhiều máy chủ định vị bằng ảnh, dùng hloc | Chưa đọc số | Phức tạp so với 4 tuần |
+| [OpenFLAME](https://arxiv.org/abs/2510.03915) | Ghép nhiều máy chủ định vị bằng ảnh, dùng hloc | Chưa đọc số | Phức tạp với đợt đầu |
 | [MegaLoc](https://github.com/gmberton/MegaLoc) | Mô hình nhận diện nơi chốn, giấy phép MIT | | Nhóm đang thử |
 | [VinUni Wayfinder](https://github.com/HoangHongNgo/K5-Day15-L3B-Sunshine) | Đội Sunshine, AI20K | Chưa có số đo định vị | Không khai báo giấy phép |
 
@@ -87,7 +87,7 @@ Xense đã công bố quét từ video, tuyến xe lăn và cài đặt tại đ
 1. **+Không cần đám mây điểm 3D:** chỉ vài ảnh mỗi mốc, chạy trên máy CPU sẵn có, không phí dịch vụ.
 2. **+Đo trung thực:** tập test quay riêng, báo cả tỷ lệ từ chối và nhận nhầm. Các trang đã đọc không nêu cách đo.
 3. **+Dùng QR làm gốc,** so sánh QR với định vị bằng ảnh trong báo cáo.
-4. **?Chưa nên làm trong 4 tuần:** mô hình 3D, mũi tên neo sàn, beacon.
+4. **?Chưa nên làm trong đợt đầu:** mô hình 3D, mũi tên neo sàn, beacon.
 
 Câu nên hỏi mentor: Bạch Mai đã có giải pháp của Viettel, vậy MediNav cần khác ở đâu?
 

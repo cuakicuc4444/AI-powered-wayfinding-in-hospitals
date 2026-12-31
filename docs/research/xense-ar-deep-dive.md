@@ -147,7 +147,7 @@ Từ tháng 10 đến 12/2026, blog chuyển nhiều sang huấn luyện quân s
 ## 7. Điều nhóm MediNav lấy được
 
 - **+MegaLoc là lựa chọn có cơ sở:** nhóm Viettel cũng lấy nó làm thành phần chính (trọng số 0,5).
-- Gộp nhiều mô hình chưa đáng làm trong 4 tuần, vì lợi thêm ít.
+- Gộp nhiều mô hình chưa đáng làm trong đợt đầu, vì lợi thêm ít.
 - Nên có bước người dùng thấy rõ "đã xác nhận vị trí" và lựa chọn ưu tiên thang máy.
 - Khi trình bày, công bố số đo của mình kèm cỡ mẫu và cách đo. Đây là chỗ Xense đang để trống.
 
