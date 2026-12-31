@@ -11,6 +11,13 @@
 <body>
 <a class="to-index" href="../muc-luc.html">Mục lục</a>
 <div class="phone">
+<div class="cam-intro">
+<div><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+<h1>Bật camera để thấy đường đi</h1>
+<p>Mũi tên hiện ngay trên hình camera. Hình chỉ hiển thị trên máy, không lưu và không gửi đi.</p></div>
+<button type="button" class="primary" data-camera="on">Bật camera</button>
+<button type="button" data-camera="off">Xem hành lang mô phỏng</button>
+</div>
 <div id="map" data-mode="drive" role="img" aria-label="Cảnh 3D phía trước" style="position:absolute;inset:0"></div>
 </div>
 <script src="../prefs.js"></script>
@@ -22,22 +29,39 @@
 <script src="../ar.js"></script>
 <script src="../bim-drive.js"></script>
 <script src="../bim.js"></script>
+<script src="../ar-indoor.js"></script>
 <script>
-document.getElementById('map').addEventListener('bim-ready', (event) => {
-  const world = event.detail;
+const ready = new Promise((resolve) => document.getElementById('map').addEventListener('bim-ready', (event) => resolve(event.detail)));
+document.querySelector('.cam-intro').addEventListener('click', async (event) => {
+  const choice = event.target.closest('[data-camera]');
+  if (!choice) return;
+  const intro = event.currentTarget;
+  intro.querySelectorAll('button').forEach((button) => { button.disabled = true; });
+  const world = await ready;
+  intro.remove();
+  let last = null;
+  let ended = false;
   const route = (found) => {
     if (found) window.Places.choose(found.id);
-    const stage = window.createIndoorStage(world, found);
+    const stage = window.createCameraStage(world, found);
+    last = stage.steps.length - 1;
     return { steps: stage.steps, stage, place: `Đến ${(found || world.place).name}`, speed: window.Prefs.pace };
   };
   window.openAR({
     // Chưa chọn nơi đến thì chế độ camera đứng yên và hỏi
     ...(window.Places.chosen() ? route() : {}),
-    onEnd: window.Places.clear,
+    live: true,
+    camera: choice.dataset.camera === 'on',
+    onEnd: () => { ended = true; window.Places.clear(); window.Here.forget(); },
     destinations: { search: (text) => window.matchPlace(text, world.places), route },
-    // Quay lại màn vừa đứng; vừa xác nhận vị trí xong thì về xem tuyến hoặc trang chủ; mở thẳng M07a thì về màn dẫn đường
-    onClose: () => (/\/M03e\.html/.test(document.referrer) ? window.location.replace(window.Places.chosen() ? 'M04b.html' : 'M01b.html')
-      : window.history.length > 1 ? window.history.back() : window.location.assign('M05a.html')),
+    onClose: (index) => {
+      if (ended) window.location.replace('M01b.html');
+      else if (index === last) window.location.replace('M06a.html');
+      // Vừa xác nhận vị trí xong thì về xem tuyến hoặc trang chủ, còn lại về màn vừa đứng; mở thẳng M07a thì về màn dẫn đường
+      else if (/\/M03e\.html/.test(document.referrer)) window.location.replace(window.Places.chosen() ? 'M04b.html' : 'M01b.html');
+      else if (window.history.length > 1) window.history.back();
+      else window.location.assign('M05a.html');
+    },
   });
 });
 </script>

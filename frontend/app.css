@@ -133,7 +133,7 @@ h2 { font-size: 14px; color: var(--muted); }
 /* Chế độ camera: lớp chỉ dẫn trong suốt đặt trên cảnh 3D, camera thật trong khung góc */
 .ar { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
 .ar > * { pointer-events: auto; }
-.phone.driving > :not(#map):not(.ar):not(.bim-credit) { visibility: hidden !important; }
+.phone.driving > :not(#map):not(.ar):not(.ar-back):not(.bim-credit) { visibility: hidden !important; }
 .phone.driving .maplibregl-marker:not(.ar-avatar) { display: none; }
 .phone.driving .maplibregl-ctrl-bottom-right { bottom: 140px !important; }
 .phone.driving .bim-credit { top: auto !important; bottom: 140px; }
@@ -179,3 +179,13 @@ h2 { font-size: 14px; color: var(--muted); }
 .share-sheet h2, .share-sheet p { margin: 0; }
 .share-sheet input { min-height: 44px; padding: 0 12px; border: 1px solid #cfdfd9; border-radius: 14px; font: 600 13px Nunito, system-ui, sans-serif; }
 .ar-turn[hidden] { display: none; }
+/* Trong nhà: hình camera nằm dưới cùng, cảnh 3D trong suốt đè lên */
+.ar-back { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #1f2d2b; }
+.ar-back[hidden], .ar-other[hidden] { display: none; }
+.ar.live .ar-turn { right: 12px; width: auto; }
+.ar.live .ar-tools { top: 146px; }
+.ar-note { position: absolute; top: 104px; left: 12px; margin: 0; padding: 5px 11px; border-radius: 999px; background: rgba(20,30,30,.72); color: #fff; font-size: 12px; font-weight: 700; }
+.cam-intro { position: absolute; inset: 0; z-index: 21; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; padding: 24px 18px; background: var(--surface); text-align: center; }
+.cam-intro > div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.cam-intro > div svg { width: 56px; height: 56px; color: var(--primary); }
+.cam-intro p { max-width: 300px; font-weight: 600; line-height: 1.5; }

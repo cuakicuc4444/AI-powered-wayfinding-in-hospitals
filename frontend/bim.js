@@ -59,22 +59,35 @@
   const toCell = ([x, z]) => [Math.round(x / CELL + cols / 2), Math.round(z / CELL + rows / 2)];
   const toWorld = (c, r) => [(c - cols / 2) * CELL, (r - rows / 2) * CELL];
 
-  function mask(floor, kind, width) {
+  // `cut`: chỉ lấy lát cắt ở độ cao đó (mét). Tường cắt ngang người thì lỗ cửa hiện đúng chỗ,
+  // còn chiếu cả bức tường xuống sàn thì mảng tường phía trên cửa che mất lỗ.
+  function mask(floor, kind, width, cut) {
     const canvas = document.createElement('canvas');
     canvas.width = cols;
     canvas.height = rows;
     const pen = canvas.getContext('2d', { willReadFrequently: true });
     pen.fillStyle = pen.strokeStyle = '#000';
     pen.lineWidth = width;
+    pen.translate(0.5, 0.5);   // tâm ô nằm ở số nguyên (xem toCell), còn tâm điểm ảnh ở nửa
+    const toPen = ([x, , z]) => [x / CELL + cols / 2, z / CELL + rows / 2];
     for (const part of parts.filter((item) => item.floor === floor && item.kind === kind)) {
       for (let i = 0; i < part.index.length; i += 3) {
-        pen.beginPath();
-        for (let k = 0; k < 3; k += 1) {
-          const v = part.index[i + k] * 3;
-          pen.lineTo(part.position[v] / CELL + cols / 2, part.position[v + 2] / CELL + rows / 2);
+        let shape = [0, 1, 2].map((k) => part.position.subarray(part.index[i + k] * 3, part.index[i + k] * 3 + 3));
+        if (cut !== undefined) {
+          shape = shape.flatMap((a, k) => {
+            const b = shape[(k + 1) % 3];
+            if ((a[1] < cut) === (b[1] < cut)) return [];
+            const t = (cut - a[1]) / (b[1] - a[1]);
+            return [[a[0] + (b[0] - a[0]) * t, cut, a[2] + (b[2] - a[2]) * t]];
+          });
+          if (!shape.length) continue;
         }
-        pen.closePath();
-        pen.fill();
+        pen.beginPath();
+        shape.forEach((point) => pen.lineTo(...toPen(point)));
+        if (cut === undefined) {
+          pen.closePath();
+          pen.fill();
+        }
         if (width) pen.stroke();
       }
     }
@@ -83,13 +96,24 @@
   }
 
   const grids = {};
-  // Giá mỗi ô: đi trong phòng rẻ, ngoài nhà đắt, xuyên tường rất đắt nên đường đi qua cửa
+  const doorways = {};   // ô nằm trong lỗ cửa, theo tầng
+  const CHEST = 1.2;
+  const WALL = 300;
+  // Giá mỗi ô: đi trong phòng rẻ, sát tường (dưới khoảng 0,6 m) đắt hơn, ngoài nhà đắt, xuyên tường rất đắt nên đường đi giữa lối và qua cửa
   function grid(floor) {
     if (grids[floor]) return grids[floor];
     const source = floor === '1' ? '1' : '2';
-    const [inside, wall, door] = [mask(source, 'room', 0), mask(source, 'wall', 1), mask(source, 'door', 1.5)];
-    grids[floor] = Float32Array.from({ length: cols * rows }, (_, i) => (door(i) ? 1 : wall(i) ? 300 : inside(i) ? 1 : 12));
+    const [inside, wall, beside, door] = [mask(source, 'room', 0), mask(source, 'wall', 1, CHEST), mask(source, 'wall', 4, CHEST), mask(source, 'door', 1)];
+    doorways[floor] = (i) => door(i) && !wall(i);
+    grids[floor] = Float32Array.from({ length: cols * rows }, (_, i) => (wall(i) ? WALL : door(i) ? 1 : !inside(i) ? 12 : beside(i) ? 4 : 1));
     return grids[floor];
+  }
+
+  // Giữa hai ô có đi thẳng được không, tức là không chạm tường
+  function clear(cost, [ac, ar], [bc, br]) {
+    const n = Math.ceil(Math.hypot(bc - ac, br - ar) * 4);
+    for (let i = 1; i < n; i += 1) if (cost[Math.round(ar + ((br - ar) * i) / n) * cols + Math.round(ac + ((bc - ac) * i) / n)] >= WALL) return false;
+    return true;
   }
 
   function findPath(floor, from, to, blocked) {
@@ -147,8 +171,13 @@
     }
     const cells = [];
     for (let i = goal; i >= 0; i = parent[i]) cells.unshift([i % cols, (i - (i % cols)) / cols]);
-    // Chỉ giữ các điểm đổi hướng cho đường gọn
-    const turns = cells.filter((cell, i) => i === 0 || i === cells.length - 1 || i % 4 === 0);
+    // Bớt điểm cho đường gọn, nhưng không nối tắt qua góc tường
+    const turns = [cells[0]];
+    for (let i = 1, kept = 0; i < cells.length; i += 1) {
+      if (i < cells.length - 1 && i - kept < 4 && clear(cost, cells[kept], cells[i + 1])) continue;
+      turns.push(cells[i]);
+      kept = i;
+    }
     return turns.map(([c, r]) => toWorld(c, r));
   }
 
@@ -157,7 +186,7 @@
     door: ['#c9a27b'], furniture: ['#5d8f86'], fixture: ['#9db4d6'], ceiling: ['#ffffff', 0.3] };
   // Cắt thấp các phần đứng để nhìn thấy đường đi bên trong; bật "Trần" thì trả về chiều cao thật
   const CUTAWAY = ['wall', 'door', 'glass', 'frame'];
-  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   host.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
@@ -250,22 +279,32 @@
     return place.floor === '1' ? FIRST.find((room) => room[3] === place.id)[1] : SLOTS[Number(slot.slice(1))];
   }
 
-  // Tuyến dừng ở cửa cuối cùng đi qua trước khi vào giữa phòng
+  // Tuyến dừng trước lỗ cửa cuối cùng đi qua khoảng 1 m; `toward` là lỗ cửa đó, để biết nhìn về đâu khi tới nơi
   function doorOf(place, inside) {
     const path = findPath(place.floor, place.floor === '1' ? START : LIFT, inside);
-    const doors = doorPoints[place.floor === '1' ? 0 : 1];
-    let walked = 0;
-    for (let i = path.length - 1; i > 0 && walked < 10; i -= 1) {
-      if (doors.some(([x, z]) => Math.hypot(x - path[i][0], z - path[i][1]) < 0.7)) return path[i];
-      walked += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
+    const cost = grid(place.floor);
+    const STEP = 0.15;
+    const back = [];   // đi ngược từ giữa phòng ra, mỗi bước 0,15 m
+    for (let i = path.length - 1; i > 0; i -= 1) {
+      const [a, b] = [path[i], path[i - 1]];
+      const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / STEP);
+      for (let k = 0; k < n; k += 1) back.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]);
     }
-    return inside;
+    const isDoor = (point) => { const [c, r] = toCell(point); return doorways[place.floor](r * cols + c); };
+    const first = back.slice(0, 10 / STEP).findIndex(isDoor);
+    if (first < 0) return { at: inside };
+    let last = first;
+    while (last + 1 < back.length && isDoor(back[last + 1])) last += 1;
+    const toward = back[Math.round((first + last) / 2)];
+    let stop = last;
+    while (stop + 1 < back.length && stop - last < 1 / STEP && clear(cost, toCell(back[stop + 1]), toCell(toward))) stop += 1;
+    return { at: back[stop], toward };
   }
 
   const located = new Map();
   function locate(place) {
-    if (!located.has(place.id)) located.set(place.id, place.door ? doorOf(place, centre(place)) : centre(place));
-    return { ...place, at: located.get(place.id) };
+    if (!located.has(place.id)) located.set(place.id, place.door ? doorOf(place, centre(place)) : { at: centre(place) });
+    return { ...place, ...located.get(place.id) };
   }
   const goal = locate(window.Places.current());
 
@@ -439,6 +478,7 @@
   let shown = wanted.find((item) => item === 'building' || LEVELS.includes(item)) || initial();
   let view = '3d';
   let showCeiling = wanted.includes('ceiling');
+  let inside = false;   // nhìn từ mắt người đi trong hành lang (ar-indoor.js)
 
   const bar = screen.querySelector('.floorbar');
   if (bar) {
@@ -489,8 +529,9 @@
       floors[key].visible = shown === 'building' || shown === key || (shown === 'route' && (key === origin.floor || key === goal.floor));
       floors[key].position.y = shown === 'building' ? i * GAP.building : shown === 'route' && !sameFloor && key === upper ? GAP.route : 0;
       floors[key].traverse((item) => {
-        if (item.userData.kind === 'ceiling') item.visible = showCeiling;
-        if (CUTAWAY.includes(item.userData.kind)) item.scale.y = showCeiling ? 1 : mode === 'drive' ? 0.45 : 0.3;
+        if (item.userData.kind === 'ceiling') item.visible = showCeiling || inside;
+        if (item.userData.kind === 'door') item.visible = !inside;   // cửa mở sẵn để đi xuyên qua
+        if (CUTAWAY.includes(item.userData.kind)) item.scale.y = showCeiling || inside ? 1 : 0.3;
       });
     });
     const tall = span() || STOREY;
@@ -620,9 +661,10 @@
 
   {
     host.dispatchEvent(new CustomEvent('bim-ready', { detail: {
-      editor, THREE, camera, floors, labels, findPath, start: origin.at, startFloor: origin.floor, known: Boolean(fix), lift: LIFT, goal: goal.at, place: goal, me,
+      editor, THREE, scene, camera, floors, labels, findPath, start: origin.at, startFloor: origin.floor, known: Boolean(fix), lift: LIFT, goal: goal.at, place: goal, me,
       // Vị trí của mỗi nơi chỉ tính khi được dùng tới
       places: window.Places.all.map((item) => ({ ...item, name: item.kind === 'floor' ? item.name : `${item.name} · Tầng ${item.floor}`, title: item.name, locate: () => locate(item) })),
+      setInside: (on) => { inside = on; update(); },
       showFloor: (key) => { shown = key; update(); },
       onFrame: (callback) => { drive = callback; },
     } }));

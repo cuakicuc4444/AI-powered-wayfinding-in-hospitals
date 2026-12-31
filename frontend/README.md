@@ -66,7 +66,10 @@ Kiểm thử: `node --test tests/frontend/here.test.mjs`.
 
 ## AR và Toàn cảnh
 
-- Chế độ camera (`ar.js`): nút camera vàng trên bản đồ (M01, M04b, M05 và ngoài đường). Cả màn hình là cảnh 3D nhìn từ sau lưng (`bim-drive.js` trong nhà, `outdoor-drive.js` ngoài đường), camera thật nằm trong khung nhỏ ở góc. Cần Chrome hoặc Edge, qua HTTPS hoặc localhost. Người và xe trên cảnh tự di chuyển để mô phỏng, chưa bám theo vị trí thật. Camera chỉ bật khi người dùng cho phép, hình không được lưu hay gửi đi.
+- Chế độ camera (`ar.js`): nút camera vàng trên bản đồ (M01, M04b, M05 và ngoài đường). Cần Chrome hoặc Edge, qua HTTPS hoặc localhost.
+  - Trong nhà (M07a, `ar-indoor.js`): mũi tên trên sàn và bảng báo rẽ vẽ thẳng lên hình camera. Không bật camera thì thấy hành lang 3D của tòa nhà, nhìn từ mắt người đi. Đi thang máy thì dừng lại, chờ người dùng bấm "Tôi đã đến tầng…".
+  - Ngoài đường (`outdoor-drive.js`): cảnh 3D nhìn từ sau lưng, camera thật nằm trong khung nhỏ ở góc.
+  - Bước đi tự chạy để mô phỏng. Mũi tên chưa bám theo vị trí, hướng máy hay mặt sàn thật. Camera chỉ bật khi người dùng cho phép, hình không được lưu hay gửi đi.
 - Toàn cảnh: nút "Toàn cảnh" trên bản đồ trong viện và ngoài đường. Chạm vào bản đồ để dừng xoay.
 
 ## Đăng nhập và vai trò
