@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<widget id="com.medinav.indoor" version="0.1.0" xmlns="http://www.w3.org/ns/widgets">
+    <name>MediNav</name>
+    <description>Chỉ đường trong tòa nhà, định vị bằng IndoorAtlas</description>
+    <content src="index.html" />
+    <preference name="AndroidXEnabled" value="true" />
+    <preference name="KeepRunning" value="true" />
+</widget>

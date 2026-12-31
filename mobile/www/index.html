@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>MediNav · Đo định vị</title>
+  <style>
+    body { margin: 0; padding: 48px 18px 32px; font: 16px/1.45 system-ui, sans-serif; color: #17302c; background: #f8fbf9; }
+    h1 { margin: 0; font-size: 22px; }
+    a.open { display: block; margin: 14px 0; padding: 14px; border-radius: 14px; background: #087e76; color: #fff; text-align: center; font-weight: 700; text-decoration: none; }
+    .card { margin-top: 12px; padding: 14px; border: 1px solid #d5e3df; border-radius: 14px; background: #fff; }
+    .big { font-size: 34px; font-weight: 800; }
+    dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 8px 0 0; }
+    dt { color: #51706a; } dd { margin: 0; font-weight: 600; text-align: right; }
+    button { width: 100%; min-height: 48px; margin-top: 8px; border: 1px solid #b9cec8; border-radius: 12px; background: #fff; font: 700 16px system-ui, sans-serif; color: inherit; }
+    button:disabled { opacity: .45; }
+    input { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid #b9cec8; border-radius: 12px; font-size: 16px; }
+    ol { margin: 8px 0 0; padding-left: 22px; }
+  </style>
+</head>
+<body>
+  <h1>Đo định vị IndoorAtlas</h1>
+  <a class="open" href="app/navigate.html">Mở app MediNav</a>
+  <p id="status" role="status">Đang khởi động…</p>
+
+  <div class="card">
+    <div class="big">Tầng <span id="floor">–</span></div>
+    <dl>
+      <dt>Độ chắc về tầng</dt><dd id="floorCertainty">–</dd>
+      <dt>Sai số ước lượng</dt><dd id="accuracy">–</dd>
+      <dt>Trên mặt bằng (m)</dt><dd id="point">–</dd>
+      <dt>Mặt bằng</dt><dd id="floorPlan">–</dd>
+      <dt>Vị trí đầu tiên sau</dt><dd id="firstFix">–</dd>
+      <dt>Số vị trí đã ghi</dt><dd id="count">0</dd>
+    </dl>
+    <button id="start" disabled>Bắt đầu định vị</button>
+    <button id="stop" disabled>Dừng</button>
+  </div>
+
+  <div class="card">
+    <strong>Ghi điểm kiểm tra</strong>
+    <p style="margin:4px 0 8px">Đứng yên ở một điểm đã biết trên mặt bằng, gõ tên điểm rồi bấm Ghi.</p>
+    <input id="mark-name" aria-label="Tên điểm" placeholder="Ví dụ: cửa thang bộ">
+    <button id="mark" disabled>Ghi điểm này</button>
+    <ol id="marks"></ol>
+    <button id="clear">Xóa nhật ký</button>
+  </div>
+
+  <script src="cordova.js"></script>
+  <script src="js/api-keys.js"></script>
+  <script src="js/measure.js"></script>
+</body>
+</html>

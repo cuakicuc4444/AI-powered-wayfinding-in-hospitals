@@ -1,0 +1,22 @@
+{
+  "name": "medinav-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "App Android bọc giao diện web trong app/, định vị bằng IndoorAtlas",
+  "scripts": {
+    "copy-web": "node scripts/copy-web.mjs"
+  },
+  "devDependencies": {
+    "cordova": "13.0.0",
+    "cordova-android": "15.1.0",
+    "cordova-plugin-indooratlas": "github:IndoorAtlas/cordova-plugin#3.8.2"
+  },
+  "cordova": {
+    "platforms": [
+      "android"
+    ],
+    "plugins": {
+      "cordova-plugin-indooratlas": {}
+    }
+  }
+}
