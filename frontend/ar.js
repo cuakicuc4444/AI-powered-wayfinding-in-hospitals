@@ -108,7 +108,10 @@
       layer,
       search: destinations.search,
       example: destinations.example,
-      onToggle: (open) => find('[data-ar="mic"]').setAttribute('aria-pressed', String(open)),
+      onToggle: (open) => {
+        find('[data-ar="mic"]').setAttribute('aria-pressed', String(open));
+        layer.classList.toggle('asking', open);
+      },
       // Đổi tuyến ngay trong chế độ camera, hình camera không bị ngắt
       onConfirm: (found) => {
         stage?.close();

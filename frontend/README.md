@@ -74,6 +74,7 @@ Kiểm thử: `node --test tests/frontend/here.test.mjs`.
   - Trong nhà (M07a, `ar-indoor.js`): mũi tên trên sàn và bảng báo rẽ vẽ thẳng lên hình camera. Không bật camera thì thấy hành lang 3D của tòa nhà, nhìn từ mắt người đi. Đi thang máy thì dừng lại, chờ tới khi nhận ra tầng mới.
   - Ngoài đường (`outdoor-drive.js`): cảnh 3D nhìn từ sau lưng, camera thật nằm trong khung nhỏ ở góc.
   - Bước đi tự chạy để mô phỏng. Mũi tên chưa bám theo vị trí, hướng máy hay mặt sàn thật. Camera chỉ bật khi người dùng cho phép, hình không được lưu hay gửi đi.
+- Trình diễn giọng nói không cần micro: `screens/M07a.html?say=Tôi muốn đến phòng X-quang`. Nhiều câu cách nhau bằng dấu `|`, để trống (`?say`) thì dùng câu mẫu.
 - Toàn cảnh: nút "Toàn cảnh" trên bản đồ trong viện và ngoài đường. Chạm vào bản đồ để dừng xoay.
 
 ## Đăng nhập và vai trò

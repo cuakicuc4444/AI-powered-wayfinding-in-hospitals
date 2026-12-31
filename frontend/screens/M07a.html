@@ -24,6 +24,10 @@
 <script src="../places.js"></script>
 <script src="../here.js"></script>
 <script src="../locator.js"></script>
+<script>
+// Trình diễn bằng giọng nói giả lập (voice.js): mỗi lần mở đều bắt đầu từ sảnh, chưa có nơi đến
+if (new URLSearchParams(location.search).has('say')) { Places.clear(); Here.save({ place: '1-lobby', source: 'sim' }); }
+</script>
 <script src="../i18n.js"></script>
 <script src="../bim-data.js"></script>
 <script src="../voice.js"></script>
