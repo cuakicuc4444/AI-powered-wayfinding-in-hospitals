@@ -88,3 +88,58 @@ SRS để đi nhiều tầng ở P1. Nếu toà demo có 4 tầng thì **xác đ
 - Toà nhà demo là toà nào, các tầng giống nhau tới mức nào.
 - Có được dán mã QR ở bệnh viện không.
 - Tỉ lệ nhầm tầng của MegaLoc trên dữ liệu của nhóm.
+
+## 8. Google Indoor Maps
+
+> Google Maps có tự nhận tầng, nhưng app bên ngoài không lấy được số tầng đó.
+
+Tra cứu ngày 31/12/2026. Chưa chạy thử.
+
+### 8.1. Google đã làm gì, theo thời gian
+
+| Năm | Việc | Nguồn |
+|---|---|---|
+| 2011 | Ra mắt bản đồ trong nhà, được giới thiệu là tự đổi sang tầng người dùng đang đứng | [CDRInfo](https://www.cdrinfo.com/d7/content/google-maps-goes-indoors), [ABC30](https://abc30.com/archive/8436674/) (báo đưa lại) |
+| 2019 | Google nói với FCC (Mỹ) đang làm độ cao và **vị trí tầng** chính xác cho cuộc gọi khẩn cấp | [Order FCC 2020](https://docs.fcc.gov/public/attachments/DOC-365168A1.pdf), chú thích 51 |
+| 02/2020 | Google nói đã **chuyển đáng kể nguồn lực khỏi việc làm nhãn tầng** vì quy định FCC 2019 chỉ đòi độ cao | Cùng tài liệu, chú thích 174 |
+| 2020 | Thử nghiệm: Android ELS đạt sai số độ cao ±3 m ở hơn một nửa số cuộc gọi | Cùng tài liệu (dẫn lời CTIA; báo cáo gốc được giữ kín) |
+| 2021 | Indoor Live View: chỉ đường AR qua camera trong sân bay, ga, trung tâm thương mại | [Blog Google](https://blog.google/intl/en-africa/company-news/technology/redefining-what-map-can-be-with-new/) |
+| 2022 | Thử nghiệm: công nghệ của Google **và** Apple được báo cáo đạt ±3 m ở ít nhất 80% cuộc gọi | [FCC 25-22](https://docs.fcc.gov/public/attachments/FCC-25-22A1.pdf), chú thích 76 |
+| 2025 | FCC vẫn đang hỏi ý kiến về việc ước lượng số tầng | [FCC 25-22](https://docs.fcc.gov/public/attachments/FCC-25-22A1.pdf) |
+
+- **±3 m gần bằng một tầng,** nên đạt chuẩn này chưa chắc đúng tầng (suy luận).
+- Chưa thấy công bố nào sau 2020 của Google về nhãn tầng.
+- Indoor Live View: chưa xác nhận hiện còn chạy không, có ở Việt Nam không.
+
+### 8.2. Bằng cách nào
+
+| Cách | Mô tả | Nguồn |
+|---|---|---|
+| Áp suất | Hiệu chỉnh cảm biến theo áp suất từ dịch vụ thời tiết; lấy tầng lúc vào từ GPS và bản đồ địa hình; cộng độ lệch riêng của toà nhà, tính từ số đo của nhiều máy | [Bằng sáng chế Google US9983002](https://patents.google.com/patent/US9983002) |
+| Wi-Fi | Bộ phát ở các tầng khác nhau cho biết máy đang ở tầng nào | [Bằng sáng chế Google US8320939](https://patents.google.com/patent/US8320939) |
+| Kết hợp | Android ELS gộp GPS, trạm di động, Wi-Fi và cảm biến máy | [android.com](https://www.android.com/safety/emergency-help/emergency-location-service/how-it-works/) |
+| Camera | Đối chiếu ảnh với dữ liệu Street View | Blog 2021 ở trên |
+
+Bằng sáng chế cho biết Google đã nghĩ ra cách làm, không chứng minh sản phẩm đang chạy đúng như vậy.
+
+### 8.3. Dùng được gì cho nhóm
+
+| Việc | App Android | App iOS | Web |
+|---|---|---|---|
+| Lấy số tầng từ Google | Không thấy API | Không thấy API | Không thấy API |
+| Đọc cảm biến áp suất | Được | Được | Không |
+| Quét Wi-Fi xung quanh | Được, có giới hạn | Không quét tự do (hiểu biết nền) | Không |
+
+- [`Location` của Android](https://developer.android.com/reference/android/location/Location) không có trường tầng, chỉ có độ cao và sai số độ cao.
+- [`getActiveLevelIndex()`](https://developers.google.com/android/reference/com/google/android/gms/maps/model/IndoorBuilding) là tầng đang active trên bản đồ, không phải vị trí khách.
+- Đưa sơ đồ lên Google: [trang đối tác](https://www.google.com/maps/about/partners/indoormaps/) không nêu cách nộp hay có còn nhận mới. Sơ đồ đưa lên sẽ công khai, cần bệnh viện đồng ý.
+- [Bài hướng dẫn định vị trong nhà của Google](https://developers.google.com/maps/architecture/outdoor-to-indoor-navigation-with-oriient-and-gmp) dùng SDK của hãng khác (Oriient), không phải sản phẩm Google Maps Platform.
+- Việt Nam có trong [danh sách nước hỗ trợ](https://support.google.com/product-documentation/answer/1685827?hl=en). Chưa kiểm bệnh viện nào đã có sơ đồ.
+
+### 8.4. Kết luận
+
+- Không dựa vào Google để biết tầng. QR và xác nhận của người dùng vẫn là nguồn chắc nhất.
+- Google Maps dùng cho chỉ đường ngoài trời đến cổng bệnh viện.
+- App native nên thử áp suất để theo dõi **đổi tầng** sau khi đã biết tầng xuất phát từ QR. Cảm biến không tự cho biết đang ở tầng mấy.
+- Trên web, đo thử một lần ở tầng cao, trong phòng kín (iPhone, 31/12/2026): trình duyệt báo sai số độ cao ±111,5 m, không dùng được để xác định tầng. Mới một máy, một chỗ.
+- Cần đo tiếp: áp suất trên app (ví dụ bằng phyphox) khi đi qua vài tầng, rồi quay lại tầng đầu để xem độ trôi.
