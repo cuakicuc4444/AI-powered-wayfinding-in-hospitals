@@ -23,6 +23,7 @@
 <script src="../prefs.js"></script>
 <script src="../places.js"></script>
 <script src="../here.js"></script>
+<script src="../locator.js"></script>
 <script src="../i18n.js"></script>
 <script src="../bim-data.js"></script>
 <script src="../voice.js"></script>
@@ -57,8 +58,8 @@ document.querySelector('.cam-intro').addEventListener('click', async (event) => 
     onClose: (index) => {
       if (ended) window.location.replace('M01b.html');
       else if (index === last) window.location.replace('M06a.html');
-      // Vừa xác nhận vị trí xong thì về xem tuyến hoặc trang chủ, còn lại về màn vừa đứng; mở thẳng M07a thì về màn dẫn đường
-      else if (/\/M03e\.html/.test(document.referrer)) window.location.replace(window.Places.chosen() ? 'M04b.html' : 'M01b.html');
+      // Vừa tìm hoặc xác nhận vị trí xong thì về xem tuyến hoặc trang chủ, còn lại về màn vừa đứng; mở thẳng M07a thì về màn dẫn đường
+      else if (/\/M03[ae]\.html/.test(document.referrer)) window.location.replace(window.Places.chosen() ? 'M04b.html' : 'M01b.html');
       else if (window.history.length > 1) window.history.back();
       else window.location.assign('M05a.html');
     },

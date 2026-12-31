@@ -49,25 +49,29 @@ sao tầng 2 thành tầng 3–6, gán lại tên phòng và thêm thang máy.
 
 ## Vị trí người dùng
 
-`here.js` giữ nơi người dùng đã xác nhận (chỉ lưu trên máy, hết hiệu lực sau 30 phút hoặc khi vào thang máy) và quy tắc đổi tầng:
+App tự xác định vị trí, chỉ nhờ người dùng khi không được. `locator.js` là nguồn vị trí, `here.js` giữ vị trí hiện tại (chỉ lưu trên máy, hết hiệu lực sau 30 phút hoặc khi vào thang máy) và quy tắc đổi tầng.
 
-- Định vị không chắc tầng, hoặc lệch với tầng đã xác nhận, thì hỏi người dùng chứ không tự đổi (POS-02). Ngưỡng `FLOOR_SURE` là tạm, phải đo thực địa.
-- Chưa biết vị trí mà bấm "Chỉ đường" thì mở M03 trước (luồng F1).
-- Tuyến, quãng đường và các bước đều tính từ nơi đã xác nhận, đi được cả lên lẫn xuống tầng.
+Thứ tự khi bấm "Chỉ đường" mà chưa biết vị trí (luồng F1): tự tìm → quét mã QR → chọn tay.
+
+- **Đổi tầng:** chắc liên tục 3 giây thì tự đổi. Không chắc suốt 8 giây mới hỏi (POS-02). `FLOOR_SURE`, `SETTLE_MS`, `ASK_MS` là số tạm, phải đo thực địa.
+- **Thang máy:** tự nhận ra tầng mới rồi đi tiếp. Lâu quá không nhận ra mới hiện nút "Tôi đã đến tầng…".
+- **Nguồn thật:** chỉ có trong app Android (IndoorAtlas). Trang web không đo được vị trí trong nhà nên giả lập, màn hình ghi "mô phỏng".
+- **Thử lúc không bắt được vị trí:** mở `screens/M01b.html?locate=off`, bật lại bằng `?locate=on`.
+- Tuyến, quãng đường và các bước đều tính từ vị trí hiện tại, đi được cả lên lẫn xuống tầng.
 
 ### Mã QR
 
-Mỗi mã chứa liên kết `https://<địa chỉ web>/screens/M03e.html?here=<mã nơi>`, ví dụ `?here=1-lift` (mã nơi lấy trong `places.js`). Mã lạ thì mở M03c. Quét xong vẫn hỏi xác nhận.
+Mỗi mã chứa liên kết `https://<địa chỉ web>/screens/M03e.html?here=<mã nơi>`, ví dụ `?here=1-lift` (mã nơi lấy trong `places.js`). Mã lạ thì mở M03c. Quét xong thì tin luôn; chỉ nơi chọn tay mới hỏi xác nhận.
 
 - Trong app (`scan.js`): dùng `BarcodeDetector` của trình duyệt, có trên Chrome Android. Camera cần HTTPS hoặc localhost.
-- iPhone và máy tính Windows không có bộ đọc này: quét bằng ứng dụng Camera của máy, liên kết mở thẳng màn xác nhận.
+- iPhone và máy tính Windows không có bộ đọc này: quét bằng ứng dụng Camera của máy, liên kết mở thẳng app tại vị trí đó.
 
 Kiểm thử: `node --test tests/frontend/here.test.mjs`.
 
 ## AR và Toàn cảnh
 
 - Chế độ camera (`ar.js`): nút camera vàng trên bản đồ (M01, M04b, M05 và ngoài đường). Cần Chrome hoặc Edge, qua HTTPS hoặc localhost.
-  - Trong nhà (M07a, `ar-indoor.js`): mũi tên trên sàn và bảng báo rẽ vẽ thẳng lên hình camera. Không bật camera thì thấy hành lang 3D của tòa nhà, nhìn từ mắt người đi. Đi thang máy thì dừng lại, chờ người dùng bấm "Tôi đã đến tầng…".
+  - Trong nhà (M07a, `ar-indoor.js`): mũi tên trên sàn và bảng báo rẽ vẽ thẳng lên hình camera. Không bật camera thì thấy hành lang 3D của tòa nhà, nhìn từ mắt người đi. Đi thang máy thì dừng lại, chờ tới khi nhận ra tầng mới.
   - Ngoài đường (`outdoor-drive.js`): cảnh 3D nhìn từ sau lưng, camera thật nằm trong khung nhỏ ở góc.
   - Bước đi tự chạy để mô phỏng. Mũi tên chưa bám theo vị trí, hướng máy hay mặt sàn thật. Camera chỉ bật khi người dùng cho phép, hình không được lưu hay gửi đi.
 - Toàn cảnh: nút "Toàn cảnh" trên bản đồ trong viện và ngoài đường. Chạm vào bản đồ để dừng xoay.

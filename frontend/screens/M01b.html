@@ -39,6 +39,17 @@
 <script src="../prefs.js"></script>
 <script src="../places.js"></script>
 <script src="../here.js"></script>
+<script src="../locator.js"></script>
+<script>
+// Chưa biết vị trí thì tự tìm; được thì mở lại màn này với vị trí vừa có
+if (!Here.known()) {
+  document.querySelector('[data-here-text="source"]').textContent = 'Đang tự xác định vị trí…';
+  Locator.find().then((found) => {
+    if (found && Locator.keep(found)) window.location.reload();
+    else document.querySelector('[data-here-text="source"]').textContent = 'Chưa tự xác định được vị trí. Hãy quét mã QR gần nhất.';
+  });
+}
+</script>
 <script src="../i18n.js"></script>
 <script src="../bim-data.js"></script>
 <script src="../bim-drive.js"></script>

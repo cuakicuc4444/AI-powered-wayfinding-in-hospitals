@@ -30,7 +30,8 @@ window.createCameraStage = function (world, target) {
     const end = run ? run.marks.at(-1) : 0;
     spans[i] = { run: run || { points: [step.from], marks: [0] }, from: end, to: end };
     if (step.turn !== 'arrive') {
-      step.wait = `Tôi đã đến tầng ${steps[i + 1].floor}`;
+      step.to = steps[i + 1].floor;
+      step.wait = `Tôi đã đến tầng ${step.to}`;   // nút dự phòng, chỉ hiện khi app không tự nhận ra tầng
       run = null;
     }
   });
@@ -110,12 +111,19 @@ window.createCameraStage = function (world, target) {
   let real = false;
   let arrived = () => {};
   let report = () => {};
+  let riding = null;      // hàm ngừng chờ thang máy
+  let onNewFloor = false; // app đã tự nhận ra tầng mới
 
-  function move(next, done, progress = () => {}) {
+  function move(next, done, progress = () => {}, lost = () => {}) {
     const step = steps[next];
-    // Vào thang máy là rời tầng đã xác nhận; bấm "Tôi đã đến tầng…" thì người dùng xác nhận tầng mới
-    if (step.wait) window.Here.forget();
-    else if (next && steps[next - 1].wait) window.Here.save({ place: `${step.floor}-lift`, source: 'manual' });
+    riding?.();
+    riding = null;
+    // Vào thang máy là rời tầng cũ; app tự nhận ra tầng mới, không được thì người dùng bấm xác nhận
+    if (step.wait) {
+      window.Here.forget();
+      riding = window.Locator.onFloor(step.to, () => { onNewFloor = true; }, lost);
+    } else if (next && steps[next - 1].wait) window.Here.save({ place: `${step.floor}-lift`, source: onNewFloor ? window.Locator.source : 'manual' });
+    onNewFloor = false;
     if (!next || step.floor !== steps[index].floor) heading = null;
     index = next;
     along = spans[next].from;
@@ -180,8 +188,8 @@ window.createCameraStage = function (world, target) {
     world.floors[step.floor].visible = !real;
 
     report(Math.max(0, to - along));
-    // Hết chặng thì báo để sang chặng kế, mỗi chặng một lần. Thang máy phải chờ người dùng xác nhận
-    if (along >= to && !step.wait) {
+    // Hết chặng thì báo để sang chặng kế, mỗi chặng một lần. Thang máy thì chờ tới khi nhận ra tầng mới
+    if (step.wait ? onNewFloor && !paused : along >= to) {
       const done = arrived;
       arrived = () => {};
       done();
@@ -197,6 +205,7 @@ window.createCameraStage = function (world, target) {
     pause(on) { paused = on; },
     showReal(on) { real = on; scene.background = on ? null : background; },
     close() {
+      riding?.();
       listen.abort();
       drawing.removeFromParent();
       scene.background = background;

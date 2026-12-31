@@ -3,7 +3,6 @@
 document.getElementById('map').addEventListener('bim-ready', (event) => {
   const WALK = 3;       // m/s trên màn mô phỏng
   const PACE = window.Prefs.pace;
-  const LIFT_WAIT = 4;  // giây chờ thang máy
   const world = event.detail;
   const host = event.target;
   const screen = host.closest('.phone');
@@ -41,8 +40,33 @@ document.getElementById('map').addEventListener('bim-ready', (event) => {
       floor = step.floor;
       world.showFloor(floor);
     }
-    // Vào thang máy là rời tầng đã xác nhận
-    if (step.turn === 'up' || step.turn === 'down') window.Here.forget();
+    if (step.turn === 'up' || step.turn === 'down') ride(next.floor);
+  }
+
+  /* Vào thang máy là rời tầng cũ. App tự nhận ra tầng mới; lâu quá không được thì mới hiện nút bấm tay */
+  let onNewFloor = false;
+  function ride(to) {
+    const status = find('.sheet p.muted');
+    const text = status.textContent;
+    const button = document.createElement('button');
+    const arrive = (source) => {
+      stop();
+      button.remove();
+      status.textContent = text;
+      window.Here.save({ place: `${to}-lift`, source });
+      onNewFloor = true;
+    };
+    onNewFloor = false;
+    window.Here.forget();
+    status.textContent = `Tự nhận ra khi bạn đến tầng ${to}`;
+    button.type = 'button';
+    button.className = 'primary';
+    button.textContent = `Tôi đã đến tầng ${to}`;
+    button.addEventListener('click', () => arrive('manual'));
+    const stop = window.Locator.onFloor(to, () => arrive(window.Locator.source), () => {
+      status.textContent = 'Chưa tự nhận ra tầng, bấm khi bạn đến nơi';
+      status.after(button);
+    });
   }
 
   function showDistance(step, left) {
@@ -66,7 +90,8 @@ document.getElementById('map').addEventListener('bim-ready', (event) => {
       setTimeout(() => window.location.replace('M06a.html'), 1500);
       return;
     }
-    if (seconds > (length ? length / WALK : LIFT_WAIT)) {
+    const riding = step.turn === 'up' || step.turn === 'down';
+    if (riding ? onNewFloor : seconds > length / WALK) {
       index += 1;
       since = null;
     }

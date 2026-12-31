@@ -30,7 +30,7 @@
   // steps: [{ turn, text, meters }] · stage: { move(index, done), close() } điều khiển cảnh 3D phía sau
   // speed: m/s để ước tính thời gian còn lại · onClose: gọi khi người dùng rời chế độ camera
   // destinations: { search(text), route(found) → { steps, stage, place, speed } } để đổi nơi đến bằng giọng nói
-  // live: camera phủ cả màn hình; khi đó stage có thêm pause(on), showReal(on) và chặng có thể có wait (chữ trên nút xác nhận)
+  // live: camera phủ cả màn hình; khi đó stage có thêm pause(on), showReal(on) và chặng có thể có wait (chữ trên nút dự phòng, chỉ hiện khi stage báo không tự nhận ra tầng)
   // Không truyền stage nghĩa là chưa có điểm đến: đứng yên và hỏi · onEnd: người dùng bấm Kết thúc
   window.openAR = function ({ steps, stage, place, speed = 1.2, start = 0, camera = true, live = false, onClose, onEnd, destinations }) {
     const phone = document.querySelector('.phone');
@@ -63,6 +63,7 @@
 
     function waitForDestination() {
       find('.ar-turn').hidden = true;
+      find('.ar-next').hidden = false;
       find('.ar-bottom b').textContent = 'Chưa có điểm đến';
       find('.ar-bottom small').textContent = 'Nhập hoặc nói nơi muốn đến';
       find('.progress i').style.width = '0%';
@@ -79,7 +80,9 @@
       find('.ar-turn strong').textContent = step.meters ? length(step.meters) : '';
       const next = steps[index + 1];
       find('.ar-turn span').textContent = live && next && !step.wait ? `${step.text}, rồi ${next.text.charAt(0).toLowerCase()}${next.text.slice(1)}` : step.text;
-      find('.ar-other').hidden = !step.wait;
+      find('.ar-other').hidden = true;
+      find('.ar-next').hidden = Boolean(step.wait);
+      if (step.wait) find('.ar-bottom small').textContent = `Tự nhận ra khi bạn đến tầng ${step.to}`;
       const showLeft = (meters) => { find('.ar-bottom b').textContent = meters ? `Còn ${Math.max(1, Math.round(meters / speed / 60))} phút · ${length(meters)}` : 'Đã đến nơi'; };
       showLeft(left);
       find('.progress i').style.width = `${Math.round(((index + 1) / steps.length) * 100)}%`;
@@ -88,6 +91,9 @@
         if (!step.meters) return;
         find('.ar-turn strong').textContent = length(meters);
         showLeft(Math.ceil(left - step.meters + meters));
+      }, () => {
+        find('.ar-bottom small').textContent = 'Chưa tự nhận ra tầng, bấm khi bạn đến nơi';
+        find('.ar-next').hidden = find('.ar-other').hidden = false;
       });
     }
 

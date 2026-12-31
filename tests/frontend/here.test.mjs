@@ -25,53 +25,70 @@ function load({ blocked = false } = {}) {
 }
 
 const { Here } = load();
-const feed = (state, ...readings) => readings.reduce((now, [floor, certainty]) => Here.track(now, { floor, certainty }), state);
+// Mỗi số đo: [tầng, độ chắc, giây]
+const feed = (state, ...readings) => readings.reduce((now, [floor, certainty, second = 0]) => Here.track(now, { floor, certainty, time: second * 1000 }), state);
+const settle = Here.SETTLE_MS / 1000;
+const patience = Here.ASK_MS / 1000;
 
-test('không chắc thì hỏi, không tự đổi tầng (POS-02)', () => {
-  const state = feed(Here.startTracking(), ['1', 0.95], ['2', 0.2]);
-  assert.equal(state.shown, '1');
-  assert.equal(state.asking, '2');
-});
-
-test('ngay lần đầu mà không chắc cũng hỏi', () => {
-  const state = feed(Here.startTracking(), ['2', 0.2]);
-  assert.equal(state.shown, null);
-  assert.equal(state.asking, '2');
-});
-
-test('không báo độ chắc thì coi như không chắc', () => {
-  assert.equal(feed(Here.startTracking(), ['2', undefined]).asking, '2');
-});
-
-test('đủ chắc và chưa ai xác nhận tầng thì tự đổi', () => {
-  const state = feed(Here.startTracking(), ['1', Here.FLOOR_SURE], ['2', Here.FLOOR_SURE]);
+test('chưa theo tầng nào mà nguồn đủ chắc thì theo ngay, không hỏi', () => {
+  const state = feed(Here.startTracking(), ['2', Here.FLOOR_SURE]);
   assert.equal(state.shown, '2');
   assert.equal(state.asking, null);
 });
 
-test('lệch với tầng đã xác nhận thì hỏi dù nguồn rất chắc', () => {
-  const state = feed(Here.startTracking('1'), ['2', 0.99]);
-  assert.equal(state.shown, '1');
+test('sang tầng khác: chắc đủ lâu thì tự đổi, kể cả khi lệch tầng đã xác nhận', () => {
+  assert.equal(feed(Here.startTracking('1'), ['2', 0.9, 0], ['2', 0.9, settle - 1]).shown, '1');
+  const state = feed(Here.startTracking('1'), ['2', 0.9, 0], ['2', 0.9, settle]);
+  assert.equal(state.shown, '2');
+  assert.equal(state.asking, null);
+});
+
+test('số đo nhảy qua lại hoặc lúc chắc lúc không thì không đổi tầng', () => {
+  assert.equal(feed(Here.startTracking('1'), ['2', 0.9, 0], ['1', 0.9, 2], ['2', 0.9, 4]).shown, '1');
+  assert.equal(feed(Here.startTracking('1'), ['2', 0.9, 0], ['3', 0.9, 2], ['2', 0.9, 4]).shown, '1');
+  assert.equal(feed(Here.startTracking('1'), ['2', 0.9, 0], ['2', 0.3, 2], ['2', 0.9, 4]).shown, '1');
+});
+
+test('không chắc thì không tự đổi tầng, và chỉ hỏi khi kéo dài (POS-02)', () => {
+  for (const start of ['1', null]) {
+    const early = feed(Here.startTracking(start), ['2', 0.2, 0], ['2', 0.2, patience - 1]);
+    assert.equal(early.shown, start);
+    assert.equal(early.asking, null);
+    const late = feed(early, ['2', 0.2, patience]);
+    assert.equal(late.shown, start);
+    assert.equal(late.asking, '2');
+  }
+});
+
+test('không báo độ chắc thì coi như không chắc', () => {
+  const state = feed(Here.startTracking(), ['2', undefined, 0], ['2', undefined, patience]);
+  assert.equal(state.shown, null);
   assert.equal(state.asking, '2');
 });
 
+test('đang hỏi mà nguồn chắc trở lại thì tự đổi, thôi hỏi', () => {
+  const state = feed(Here.startTracking('1'), ['2', 0.2, 0], ['2', 0.2, 10], ['2', 0.9, 11], ['2', 0.9, 11 + settle]);
+  assert.equal(state.shown, '2');
+  assert.equal(state.asking, null);
+});
+
 test('mất số tầng thì giữ tầng cũ và thôi hỏi', () => {
-  const state = feed(Here.startTracking('1'), ['2', 0.2], [null, 0]);
+  const state = feed(Here.startTracking('1'), ['2', 0.2, 0], ['2', 0.2, 10], [null, 0, 11]);
   assert.equal(state.shown, '1');
   assert.equal(state.asking, null);
 });
 
 test('trả lời "Đúng" thì sang tầng mới', () => {
-  const state = Here.answer(feed(Here.startTracking('1'), ['2', 0.2]), true);
+  const state = Here.answer(feed(Here.startTracking('1'), ['2', 0.2, 0], ['2', 0.2, 10]), true);
   assert.equal(state.shown, '2');
-  assert.equal(state.known, '2');
+  assert.equal(state.asking, null);
 });
 
-test('trả lời "Không phải" thì không hỏi lại cùng tầng cho đến khi số đo đổi', () => {
-  const refused = Here.answer(feed(Here.startTracking('1'), ['2', 0.2]), false);
+test('trả lời "Không phải" thì bỏ qua tầng đó cho đến khi số đo đổi', () => {
+  const refused = Here.answer(feed(Here.startTracking('1'), ['2', 0.2, 0], ['2', 0.2, 10]), false);
   assert.equal(refused.shown, '1');
-  assert.equal(feed(refused, ['2', 0.9], ['2', 0.9]).asking, null);
-  assert.equal(feed(refused, ['1', 0.9], ['2', 0.9]).asking, '2');
+  assert.equal(feed(refused, ['2', 0.9, 11], ['2', 0.9, 20]).shown, '1');
+  assert.equal(feed(refused, ['1', 0.9, 11], ['2', 0.9, 12], ['2', 0.9, 12 + settle]).shown, '2');
 });
 
 test('chọn tay chỉ có hiệu lực sau khi xác nhận', () => {
