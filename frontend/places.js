@@ -24,6 +24,7 @@
   };
   const all = FLOORS.flatMap((floor) => [
     make(floor, 'floor', `Tầng ${floor} · ${ZONES[floor]}`, '', 'floor', { keys: [ZONES[floor]] }),
+    ...(floor === '1' ? [make('1', 'lobby', 'Sảnh chính', '', 'lobby')] : []),
     ...ROOMS[floor].map((room) => make(floor, ...room)),
     make(floor, 'lift', 'Thang máy A', '', 'lift'),
     ...(floor === '1' ? [make('1', 'exit', 'Lối ra chính', '', 'exit', { keys: ['lối ra', 'cổng ra'] })] : []),

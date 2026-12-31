@@ -41,6 +41,8 @@ document.getElementById('map').addEventListener('bim-ready', (event) => {
       floor = step.floor;
       world.showFloor(floor);
     }
+    // Vào thang máy là rời tầng đã xác nhận
+    if (step.turn === 'up' || step.turn === 'down') window.Here.forget();
   }
 
   function showDistance(step, left) {

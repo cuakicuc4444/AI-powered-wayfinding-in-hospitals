@@ -8,6 +8,7 @@
     right: '<path d="M7 20V10a3 3 0 013-3h8M15 3l4 4-4 4"/>',
     roundabout: '<circle cx="12" cy="9" r="5"/><path d="M12 14v7M16 5l3-2"/>',
     up: '<path d="M7 11l5-5 5 5M7 18l5-5 5 5"/>',
+    down: '<path d="M7 6l5 5 5-5M7 13l5 5 5-5"/>',
     arrive: '<path d="M6 21V4h11l-2 4 2 4H6"/>',
   };
   window.TURN_ICONS = TURNS;

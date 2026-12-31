@@ -1,6 +1,6 @@
 /* Chia tuyến thành từng chặng, dùng chung cho chế độ camera và màn dẫn đường tự động.
    Chỉ dẫn được suy ra từ chính đường đi vẽ trên mô hình nên khớp với hình. */
-window.planIndoorSteps = function ({ findPath, start, lift, place: chosen }, target = chosen) {
+window.planIndoorSteps = function ({ findPath, start, startFloor, lift, place: chosen }, target = chosen) {
   // Nơi lấy từ danh sách nói/gõ chưa có tọa độ thì tính lúc này
   const place = target.at ? target : target.locate();
   const arrival = `Đến ${place.door ? 'cửa ' : ''}${place.title || place.name}`;
@@ -39,13 +39,19 @@ window.planIndoorSteps = function ({ findPath, start, lift, place: chosen }, tar
     });
   }
 
-  // Cùng tầng 1 thì đi thẳng tới, khác tầng thì qua thang máy
-  const walk = place.floor === '1' ? legs('1', start, place.at) : [
-    ...legs('1', start, lift),
-    { turn: 'up', text: `Đi thang máy A lên tầng ${place.floor}`, floor: '1', from: lift, to: lift },
+  // Cùng tầng thì đi thẳng tới, khác tầng thì qua thang máy
+  const up = Number(place.floor) > Number(startFloor);
+  const walk = place.floor === startFloor ? legs(startFloor, start, place.at) : [
+    ...legs(startFloor, start, lift),
+    { turn: up ? 'up' : 'down', text: `Đi thang máy A ${up ? 'lên' : 'xuống'} tầng ${place.floor}`, floor: startFloor, from: lift, to: lift },
     ...legs(place.floor, lift, place.at),
   ];
   return [...walk, { turn: 'arrive', text: arrival, floor: place.floor, from: place.at, to: place.at }];
+};
+
+window.tripOf = function (steps) {
+  const meters = steps.reduce((sum, step) => sum + (step.meters || 0), 0);
+  return { meters, minutes: Math.max(1, Math.round(meters / window.Prefs.pace / 60)) };
 };
 
 /* Cảnh dẫn đường trong nhà cho chế độ camera: máy quay đi sau lưng người dùng trên mô hình BIM.

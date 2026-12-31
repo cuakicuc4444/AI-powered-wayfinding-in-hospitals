@@ -17,8 +17,8 @@
   document.getElementById('map')?.addEventListener('bim-ready', (event) => {
     const steps = window.planIndoorSteps?.(event.detail);
     if (!steps) return;
-    const meters = steps.reduce((sum, step) => sum + (step.meters || 0), 0);
-    set('time', `${Math.max(1, Math.round(meters / window.Prefs.pace / 60))} phút`);
+    const { meters, minutes } = window.tripOf(steps);
+    set('time', `${minutes} phút`);
     set('distance', `${meters} m`);
     const list = document.querySelector('[data-dest="steps"]');
     if (!list) return;

@@ -11,7 +11,7 @@
 <body>
 <a class="to-index" href="../muc-luc.html">Mục lục</a>
 <div class="phone">
-<div id="map" data-mode="home" data-top="90" data-bottom="260" role="img" aria-label="Bản đồ 3D tòa nhà"></div>
+<div id="map" data-mode="home" data-here="asking" data-top="90" data-bottom="260" role="img" aria-label="Bản đồ 3D tòa nhà"></div>
 <div class="overlay-top"><div class="card row" style="padding:8px"><a class="btn icon" href="M03b.html" aria-label="Quay lại"><svg aria-hidden="true" viewBox="0 0 24 24" ><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a><p class="grow" style="font-weight:800">Xác nhận vị trí</p></div></div>
 <div class="seg floorbar" style="bottom:200px"><button type="button" data-floor="building" aria-pressed="false" aria-label="Tòa">Tòa</button><button type="button" data-floor="B1" aria-pressed="false" aria-label="Tầng B1">B1</button><button type="button" data-floor="1" aria-pressed="false" aria-label="Tầng 1">1</button><button type="button" data-floor="2" aria-pressed="false" aria-label="Tầng 2">2</button><button type="button" data-floor="3" aria-pressed="false" aria-label="Tầng 3">3</button><button type="button" data-floor="4" aria-pressed="false" aria-label="Tầng 4">4</button><button type="button" data-floor="5" aria-pressed="false" aria-label="Tầng 5">5</button></div>
 <div class="controls right" style="bottom:260px">
@@ -23,11 +23,12 @@
 </div>
 <div class="sheet">
 <div class="grip"></div>
-<div><h1>Sảnh chính, tầng 1</h1><p class="muted">Đúng vị trí bạn đang đứng?</p></div><a class="btn primary" href="M01b.html">Đúng</a><a class="btn" href="M03b.html">Chọn lại</a>
+<div><h1 data-here-text="asking"></h1><p class="muted" data-here-text="question"></p></div><a class="btn primary" href="M01b.html" data-here-confirm>Đúng</a><a class="btn" href="M03b.html">Chọn lại</a>
 </div>
 </div>
 <script src="../prefs.js"></script>
 <script src="../places.js"></script>
+<script src="../here.js"></script>
 <script src="../i18n.js"></script>
 <script src="../bim-data.js"></script>
 <script src="../bim.js"></script>

@@ -47,6 +47,16 @@ https://github.com/buildingsmart-community/Community-Sample-Test-Files
 Đã thay đổi: chỉ lấy phần kiến trúc, chuyển từ IFC sang lưới tam giác, làm tròn đến cm,
 sao tầng 2 thành tầng 3–6, gán lại tên phòng và thêm thang máy.
 
+## Vị trí người dùng
+
+`here.js` giữ nơi người dùng đã xác nhận (chỉ lưu trên máy, hết hiệu lực sau 30 phút hoặc khi vào thang máy) và quy tắc đổi tầng:
+
+- Định vị không chắc tầng, hoặc lệch với tầng đã xác nhận, thì hỏi người dùng chứ không tự đổi (POS-02). Ngưỡng `FLOOR_SURE` là tạm, phải đo thực địa.
+- Chưa biết vị trí mà bấm "Chỉ đường" thì mở M03 trước (luồng F1).
+- Tuyến, quãng đường và các bước đều tính từ nơi đã xác nhận, đi được cả lên lẫn xuống tầng.
+
+Kiểm thử: `node --test tests/frontend/here.test.mjs`.
+
 ## AR và Toàn cảnh
 
 - Chế độ camera (`ar.js`): nút camera vàng trên bản đồ (M01, M04b, M05 và ngoài đường). Cả màn hình là cảnh 3D nhìn từ sau lưng (`bim-drive.js` trong nhà, `outdoor-drive.js` ngoài đường), camera thật nằm trong khung nhỏ ở góc. Cần Chrome hoặc Edge, qua HTTPS hoặc localhost. Người và xe trên cảnh tự di chuyển để mô phỏng, chưa bám theo vị trí thật. Camera chỉ bật khi người dùng cho phép, hình không được lưu hay gửi đi.

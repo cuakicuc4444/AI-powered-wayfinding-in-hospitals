@@ -245,6 +245,7 @@
     if (place.kind === 'zone') return half(place.floor, place.zone);
     if (place.kind === 'floor') return place.floor === '1' ? lobby : SLOTS[3];
     if (slot === 'lift') return LIFT;
+    if (slot === 'lobby') return START;
     if (slot === 'exit') return exitAt();
     return place.floor === '1' ? FIRST.find((room) => room[3] === place.id)[1] : SLOTS[Number(slot.slice(1))];
   }
@@ -268,14 +269,21 @@
   }
   const goal = locate(window.Places.current());
 
-  const here = mode === 'arrived' ? { floor: goal.floor, at: goal.at } : { floor: '1', at: START };
+  // Điểm xuất phát: nơi người dùng đã xác nhận; chưa có thì tạm lấy sảnh chính
+  const fix = !['home', 'place', 'preview', 'guide', 'detour', 'drive'].includes(mode) ? null
+    : host.dataset.here === 'asking' ? window.Here?.asking() : window.Here?.known();
+  const origin = !fix ? { floor: '1', at: START } : fix.place ? locate(window.Places.byId(fix.place)) : fix;
+  const sameFloor = goal.floor === origin.floor;
+  const here = mode === 'arrived' ? { floor: goal.floor, at: goal.at } : { floor: origin.floor, at: origin.at };
+  // Màn dẫn đường tự mô phỏng vị trí nên luôn có chỗ đứng rõ ràng
+  const exact = Boolean(fix) || ['arrived', 'guide', 'detour', 'preview-lab'].includes(mode);
   const knowsUser = !['admin', 'drive'].includes(mode);
   FIRST.forEach(([name, at, color]) => label('1', name, COLOR[color], at, { y: at === LAB ? 20 : 2.8 }));
   for (const key of LEVELS.slice(1)) SLOTS.forEach((at, i) => label(key, window.Places.byId(`${key}-s${i}`).name, COLOR[['blue', 'orange', 'blue', 'teal'][i]], at));
   for (const key of LEVELS) {
     label(key, 'Thang bộ', COLOR.brown, STAIR);
     label(key, 'Thang máy A', COLOR.violet, LIFT, { y: 4.4 });
-    const mine = knowsUser && key === here.floor;
+    const mine = knowsUser && exact && key === here.floor;
     label(key, `Tầng ${key} · ${mine ? 'Bạn ở đây' : ZONE(key)}`, mine ? COLOR.user : COLOR.teal, [0, D / 2], { tag: true, strong: mine });
   }
 
@@ -337,7 +345,6 @@
     };
   }
   if (knowsUser) {
-    const exact = mode !== 'unknown';
     locationDot(here.floor, here.at, exact ? 3.5 : 7);   // chưa quét mã QR thì sai số lớn hơn
     if (exact) {
       label(here.floor, 'Bạn ở đây', COLOR.user, here.at, { strong: true, y: 0.8, above: true });
@@ -375,15 +382,20 @@
 
   const meters = (points) => Math.round(points.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - points[i][0], p[1] - points[i][1]), 0));
   const routes = [];
-  const add = (floor, points) => { routes.push({ floor, meters: meters(points) }); tube(floor, points); };
-  const blockAt = () => { const normal = findPath('1', START, LIFT); return normal[Math.floor(normal.length / 2)]; };
+  const add = (floor, points) => {
+    if (points.length < 2) return;   // đang đứng ngay tại đích của chặng
+    routes.push({ floor, meters: meters(points) });
+    tube(floor, points);
+  };
+  const middle = (points) => points[Math.floor(points.length / 2)];
+  const blockAt = () => middle(findPath('1', START, LIFT));
+  const firstLeg = (closed) => findPath(origin.floor, origin.at, sameFloor ? goal.at : LIFT, closed);
   const toGoal = (closed) => {
-    if (goal.floor === '1') { add('1', findPath('1', START, goal.at, closed)); return; }
-    add('1', findPath('1', START, LIFT, closed));
-    add(goal.floor, findPath(goal.floor, LIFT, goal.at));
+    add(origin.floor, firstLeg(closed));
+    if (!sameFloor) add(goal.floor, findPath(goal.floor, LIFT, goal.at));
   };
   if (mode === 'preview' || mode === 'guide') toGoal();
-  if (mode === 'detour') { const closed = blockAt(); toGoal(closed); cross('1', closed); }
+  if (mode === 'detour') { const closed = middle(firstLeg()); toGoal(closed); cross(origin.floor, closed); }
   if (mode === 'preview-lab') add('1', findPath('1', START, LAB));
   if (layers.includes('route')) add('2', findPath('2', LIFT, XRAY));
   if (layers.includes('closed')) cross('1', blockAt());
@@ -420,7 +432,7 @@
   }
 
   /* ---------- Chế độ xem ---------- */
-  const initial = () => (mode === 'preview' ? 'route' : mode === 'place' || mode === 'arrived' ? goal.floor : host.dataset.floor || '1');
+  const initial = () => (mode === 'preview' ? 'route' : mode === 'place' || mode === 'arrived' ? goal.floor : host.dataset.floor || here.floor);
   const wanted = window.location.hash.slice(1).split(',');
   let shown = wanted.find((item) => item === 'building' || LEVELS.includes(item)) || initial();
   let view = '3d';
@@ -432,7 +444,7 @@
     bar.innerHTML = items.map(([key, name]) => `<button type="button" data-floor="${key}" aria-label="${LEVELS.includes(key) ? `Tầng ${key}` : name}">${name}</button>`).join('');
   }
 
-  const span = () => (shown === 'building' ? GAP.building * (LEVELS.length - 1) + STOREY : shown === 'route' && goal.floor !== '1' ? GAP.route + STOREY : 0);
+  const span = () => (shown === 'building' ? GAP.building * (LEVELS.length - 1) + STOREY : shown === 'route' && !sameFloor ? GAP.route + STOREY : 0);
 
   // Lùi máy quay cho đến khi phần đang xem nằm trong vùng không bị thanh tìm kiếm và bảng dưới che
   function frame() {
@@ -462,9 +474,10 @@
   }
 
   function update() {
+    const upper = Number(goal.floor) > Number(origin.floor) ? goal.floor : origin.floor;
     LEVELS.forEach((key, i) => {
-      floors[key].visible = shown === 'building' || shown === key || (shown === 'route' && (key === '1' || key === goal.floor));
-      floors[key].position.y = shown === 'building' ? i * GAP.building : shown === 'route' && key !== '1' && key === goal.floor ? GAP.route : 0;
+      floors[key].visible = shown === 'building' || shown === key || (shown === 'route' && (key === origin.floor || key === goal.floor));
+      floors[key].position.y = shown === 'building' ? i * GAP.building : shown === 'route' && !sameFloor && key === upper ? GAP.route : 0;
       floors[key].traverse((item) => {
         if (item.userData.kind === 'ceiling') item.visible = showCeiling;
         if (CUTAWAY.includes(item.userData.kind)) item.scale.y = showCeiling ? 1 : mode === 'drive' ? 0.45 : 0.3;
@@ -600,7 +613,7 @@
 
   {
     host.dispatchEvent(new CustomEvent('bim-ready', { detail: {
-      editor, THREE, camera, floors, labels, findPath, start: START, lift: LIFT, goal: goal.at, place: goal, me,
+      editor, THREE, camera, floors, labels, findPath, start: origin.at, startFloor: origin.floor, known: Boolean(fix), lift: LIFT, goal: goal.at, place: goal, me,
       // Vị trí của mỗi nơi chỉ tính khi được dùng tới
       places: window.Places.all.map((item) => ({ ...item, name: item.kind === 'floor' ? item.name : `${item.name} · Tầng ${item.floor}`, title: item.name, locate: () => locate(item) })),
       showFloor: (key) => { shown = key; update(); },

@@ -8,6 +8,12 @@
   const PHRASES = [
     ['Bạn muốn đến đâu?', 'Where to?'], ['Tìm kiếm ở đây', 'Search here'], ['Quét mã QR gần nhất', 'Scan the nearest QR code'],
     ['Để chỉ đường từ chỗ bạn đứng', 'To route from where you stand'], ['Vị trí cập nhật từ mã QR', 'Location updated from QR code'],
+    ['Vị trí cập nhật từ IndoorAtlas', 'Location updated from IndoorAtlas'], ['Vị trí bạn đã chọn', 'Location you picked'],
+    ['Quét mã QR để chỉ đường từ chỗ bạn đứng', 'Scan a QR code to route from where you stand'],
+    ['Quét mã QR gần nhất để biết bạn ở tầng nào', 'Scan the nearest QR code to find your floor'],
+    ['Chưa rõ vị trí, tạm tính từ', 'Location unknown, assuming'], ['Chưa rõ tầng', 'Floor unknown'], ['Chưa rõ sai số', 'Accuracy unknown'],
+    ['Có thể bạn đang ở', 'You may be on'], [', chưa chắc', ', not sure'], ['Trước đó bạn ở', 'You were on'],
+    ['Bạn đã sang', 'Have you moved to'], [' chưa?', '?'], [' đúng không?', '?'], ['Bạn đang ở tầng', 'Are you on tầng'],
     ['Đang tự theo dõi vị trí (mô phỏng). Sai chỗ thì bấm “Quét lại”.', 'Tracking your position (simulated). Wrong spot? Tap “Rescan”.'],
     ['Đang tự theo dõi vị trí (mô phỏng).', 'Tracking your position (simulated).'],
     ['Đường cho xe lăn đi thang máy, không dùng thang bộ, và tính thời gian theo tốc độ xe lăn. Chưa khảo sát bậc thềm, độ rộng cửa.',
@@ -16,6 +22,7 @@
     ['Đang mở từ máy bạn nên liên kết chỉ dùng được trên máy này.', 'Opened from a local file, so the link only works on this computer.'],
     ['Không tìm thấy nơi này. Thử từ khác, ví dụ: X-quang, P.204, khu B tầng 4.', 'No match. Try: X-quang, P.204, khu B tầng 4.'],
     ['Đến cửa phòng', 'Arrive at the door of'], ['đến cửa phòng', 'arrive at the door of'], ['Đến cửa', 'Arrive at the door of'], ['đến cửa', 'arrive at the door of'],
+    ['Đi thang máy A xuống tầng', 'Take lift A down to floor'], ['đi thang máy A xuống tầng', 'take lift A down to floor'],
     ['Đi thang máy A lên tầng', 'Take lift A to floor'], ['đi thang máy A lên tầng', 'take lift A to floor'],
     ['Chẩn đoán hình ảnh', 'Imaging'], ['Khám bệnh', 'Outpatient'], ['Nội trú', 'Inpatient'], ['Phẫu thuật', 'Surgery'], ['Hành chính', 'Administration'],
     ['Kỹ thuật và kho', 'Technical and storage'], ['Quầy tiếp đón', 'Reception'], ['Khám tổng quát', 'General check-up'], ['Phòng xét nghiệm', 'Lab'],
@@ -64,6 +71,7 @@
     'Trình duyệt này không hỗ trợ định vị.': 'This browser does not support location.',
     'Trang đang chạy trong khung xem thử không cho dùng định vị. Hãy bấm “Tiếp tục không định vị”.': 'This preview frame does not allow location. Tap “Continue without location”.',
     'Thử lại': 'Try again', 'Dùng đường mới': 'Use new route', 'Đang tính lại': 'Recalculating', 'vui lòng đứng yên': 'please stand still', 'Đợi một chút': 'One moment',
+    'Không phải': 'No',
     'Đến:': 'To:', 'Đúng': 'Yes', 'Chọn lại': 'Choose again', 'Tìm': 'Find', 'Đúng, đi thôi': 'Yes, let’s go', 'Nói lại': 'Say again',
     'Đến nơi': 'Arrive', 'Mã QR không đúng': 'Wrong QR code', 'Quét mã QR': 'Scan QR code', 'Bạn đang ở đâu?': 'Where are you?',
   };
